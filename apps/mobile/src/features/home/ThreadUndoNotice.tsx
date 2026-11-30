@@ -12,16 +12,22 @@ import {
   useNativeColumnLayoutMetrics,
 } from "../../native/native-layout-metrics";
 import { workspaceSearchBottomClearance } from "../layout/workspace/workspace-tabs-state";
-import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
+import {
+  useWorkspaceTabControls,
+  useWorkspaceTabsSelector,
+} from "../layout/workspace/WorkspaceTabsContext";
 import { FabTopContext } from "./FabScrollContext";
+import { HostPressurePill, type OpenThread } from "./HostPressurePill";
 import {
   dismissThreadUndoNotice,
   readThreadUndoNotice,
   useThreadUndoNotice,
 } from "./thread-undo-notice";
 
+/** The bottom notice slot: an undo while one is offered, otherwise the machine load pill. */
 export function ThreadUndoNotice(props: {
   readonly visible: boolean;
+  readonly onOpenThread: OpenThread;
   /** Tabs drawn over this column, which sits outside the workspace's own clearance. */
   readonly tabsClearance?: number;
 }) {
@@ -31,7 +37,8 @@ export function ThreadUndoNotice(props: {
   const insets = useSafeAreaInsets();
   const columnMetrics = useNativeColumnLayoutMetrics();
   const rootMetrics = useNativeLayoutMetrics();
-  const workspace = useWorkspaceTabs();
+  const workspace = useWorkspaceTabControls();
+  const threadsTab = useWorkspaceTabsSelector((state) => state.tabs.threads);
   const deviceType = useDeviceType();
   const keyboardHeight = useKeyboardState((keyboard) => keyboard.height);
   const fabTop = use(FabTopContext);
@@ -51,11 +58,11 @@ export function ThreadUndoNotice(props: {
   // Replacing a notice must also cancel the native gesture tracking the old one.
   const [instance, setInstance] = useState({ notice, key: 0 });
   if (instance.notice !== notice) setInstance({ notice, key: instance.key + 1 });
-  if (!props.visible || notice === null) return null;
+  if (!props.visible) return null;
   const foldedResting =
     rootMetrics?.hasHinge &&
     rootMetrics.horizontalSizeClass === "compact" &&
-    workspace?.state.tabs.threads.searchMode === "resting";
+    threadsTab?.searchMode === "resting";
   const bottom =
     Platform.OS === "ios"
       ? foldedResting
@@ -90,26 +97,30 @@ export function ThreadUndoNotice(props: {
       style={{ bottom, ...horizontalInsets }}
       pointerEvents="box-none"
     >
-      <Toast
-        message={
-          notice.action === "Settled"
-            ? gt("Settled thread")
-            : notice.action === "Snoozed"
-              ? gt("Snoozed thread")
-              : gt("Unpinned thread")
-        }
-        action={{
-          label: gt("Undo"),
-          onPress: () => {
-            void notice.undo();
-          },
-        }}
-        dismissMode="swipe"
-        onDismiss={() => {
-          // A newer action can replace the notice while the swipe is animating out.
-          if (readThreadUndoNotice() === notice) dismissThreadUndoNotice();
-        }}
-      />
+      {notice === null ? (
+        <HostPressurePill onOpenThread={props.onOpenThread} />
+      ) : (
+        <Toast
+          message={
+            notice.action === "Settled"
+              ? gt("Settled thread")
+              : notice.action === "Snoozed"
+                ? gt("Snoozed thread")
+                : gt("Unpinned thread")
+          }
+          action={{
+            label: gt("Undo"),
+            onPress: () => {
+              void notice.undo();
+            },
+          }}
+          dismissMode="swipe"
+          onDismiss={() => {
+            // A newer action can replace the notice while the swipe is animating out.
+            if (readThreadUndoNotice() === notice) dismissThreadUndoNotice();
+          }}
+        />
+      )}
     </View>
   );
 }

@@ -6,6 +6,7 @@ import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { readEnvironmentScope } from "./session";
 import { useAtomValue } from "@effect/atom-react";
 import { compactBeforeSendTokens } from "@t3tools/client-runtime/state/context-window";
+import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/shell";
 import {
   runStopRequested,
@@ -950,7 +951,14 @@ export function useThreadComposerState(input: {
   /** Queues dictation without consuming typed draft text, context, or files. */
   const onSendTextMessage = async (textInput: string) => {
     const text = textInput.trim();
-    if (!selectedThreadShell || selectedThreadCreation !== null || text.length === 0) return null;
+    if (
+      !selectedThreadShell ||
+      selectedThreadCreation !== null ||
+      threadHandoffClosesComposer(selectedThreadShell.handoff) ||
+      text.length === 0
+    ) {
+      return null;
+    }
     const thread = selectedThreadShell;
     const threadKey = scopedThreadKey(thread.environmentId, thread.id);
     const draft = getComposerDraftSnapshot(threadKey);

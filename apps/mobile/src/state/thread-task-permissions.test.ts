@@ -12,6 +12,7 @@ import {
   TurnItemId,
   type ModelSelection,
   type OrchestrationMessageContext,
+  type OrchestrationV2ThreadHandoff,
   type OrchestrationV2ThreadProjection,
   type RuntimeMode,
   type ServerConfig,
@@ -77,6 +78,7 @@ const state = vi.hoisted(() => ({
     interactionMode: "default",
     runtime: null,
     latestRun: null as unknown,
+    handoff: undefined as OrchestrationV2ThreadHandoff | undefined,
   },
 }));
 
@@ -267,6 +269,7 @@ beforeEach(() => {
   state.compactModel = null;
   state.compactDueAt = "";
   state.thread.latestRun = null;
+  state.thread.handoff = undefined;
   state.projection = null;
   state.serverConfig = {
     providers: [{ instanceId: "codex", driver: "codex", enabled: true }],
@@ -376,6 +379,23 @@ describe("mobile task permissions", () => {
     } finally {
       state.thread.interactionMode = "default";
     }
+  });
+
+  it.each([
+    { state: "departing" as const },
+    { state: "departed" as const, threadId: ThreadId.make("destination") },
+  ])("does not queue G2 dictation while a thread is $state", async (handoff) => {
+    state.grantedEnvironments.add("secondary");
+    state.thread.handoff = {
+      ...handoff,
+      handoffId: "handoff",
+      environmentId: EnvironmentId.make("peer"),
+      label: "Peer",
+    };
+    const composer = useThreadComposerState(NO_SIDE_CHATS);
+
+    expect(await composer.onSendTextMessage("dictated")).toBeNull();
+    expect(state.enqueue).not.toHaveBeenCalled();
   });
 
   it("compacts a stale thread before sending unless kept or a fresh session is armed", async () => {
