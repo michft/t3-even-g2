@@ -439,9 +439,8 @@ export function useSelectedThreadRequests() {
       });
       userInputResponsesInFlight.current.delete(responseKey);
       setRespondingUserInputId(
-        /** Clear the submitted request busy state without clearing a newer request. */ (
-          current,
-        ) => (current === activePendingUserInput.requestId ? null : current),
+        /** Clear the submitted request busy state without clearing a newer request. */ (current) =>
+          current === activePendingUserInput.requestId ? null : current,
       );
       if (result._tag === "Success") {
         collectAnsweredRequestDrafts(
@@ -480,9 +479,8 @@ export function useSelectedThreadRequests() {
         },
       });
       setRespondingUserInputId(
-        /** Clear the dismissed request busy state without clearing a newer request. */ (
-          current,
-        ) => (current === activePendingUserInput.requestId ? null : current),
+        /** Clear the dismissed request busy state without clearing a newer request. */ (current) =>
+          current === activePendingUserInput.requestId ? null : current,
       );
       if (result._tag === "Success") {
         collectAnsweredRequestDrafts(

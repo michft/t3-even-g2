@@ -36,7 +36,10 @@ import {
 } from "./homeThreadList";
 import { usePendingTaskListActions } from "./usePendingTaskListActions";
 import { useThreadListActions } from "./useThreadListActions";
-import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
+import {
+  useWorkspaceTabControls,
+  useWorkspaceTabsSelector,
+} from "../layout/workspace/WorkspaceTabsContext";
 import { openSettings } from "../settings/settings-navigation";
 import { useSelectWorkspaceTab } from "../layout/workspace/useSelectWorkspaceTab";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
@@ -62,13 +65,14 @@ export function HomeRouteScreen() {
   const { savedConnectionsById } = useSavedRemoteConnections();
   const navigation = useNavigation();
   const selectTab = useSelectWorkspaceTab();
-  const workspace = useWorkspaceTabs();
+  const workspace = useWorkspaceTabControls();
+  const threadsTab = useWorkspaceTabsSelector((state) => state.tabs.threads);
   const [localSearchQuery, setLocalSearchQuery] = useState("");
   // Phone Home and the retained landscape sidebar share one query across navigation.
   const searchQuery =
     Platform.OS === "android" || deviceType === "phone"
       ? primarySidebarSearchQuery
-      : (workspace?.state.tabs.threads.query ?? localSearchQuery);
+      : (threadsTab?.query ?? localSearchQuery);
   const setSearchQuery = (query: string) => {
     if (Platform.OS === "android" || deviceType === "phone") setPrimarySidebarSearchQuery(query);
     if (Platform.OS !== "android") {
@@ -244,6 +248,7 @@ export function HomeRouteScreen() {
         />
         <ThreadUndoNotice
           visible={visible}
+          onOpenThread={selectThreadRoute}
           tabsClearance={
             Platform.OS === "ios" && workspace
               ? workspace.bottomClearance + SIDEBAR_SPACE_BAR_HEIGHT

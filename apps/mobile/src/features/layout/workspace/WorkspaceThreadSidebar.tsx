@@ -4,9 +4,11 @@ import type {
 } from "@t3tools/client-runtime/state/shell";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { StackActions, useNavigation, useNavigationState } from "@react-navigation/native";
+import { use } from "react";
 
 import { scopedThreadKey } from "../../../lib/scopedEntities";
 import { uuidv4 } from "../../../lib/uuid";
+import { NativeWorkspaceTabActivityContext } from "../../../native/v5-workspace-context";
 import { usePendingTaskListActions } from "../../home/usePendingTaskListActions";
 import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "../adaptive-workspace-context";
 import { openSettings } from "../../settings/settings-navigation";
@@ -53,11 +55,13 @@ export function WorkspaceThreadSidebar({ width }: { readonly width?: number } = 
   const selectThreadRoute = (params: ReactNavigation.RootParamList["Thread"]) =>
     selectDetail({ name: "Thread", params });
   const { openPendingTask } = usePendingTaskListActions(selectThreadRoute);
+  // A retained Android tab pane keeps this list mounted while another tab is shown.
+  const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
   return (
     <ThreadNavigationSidebar
       width={width ?? layout.listPaneWidth ?? 0}
       usesSplitView={layout.usesSplitView}
-      visible={panes.primarySidebarVisible}
+      visible={panes.primarySidebarVisible && tabActive}
       onRequestVisibility={revealPrimarySidebar}
       selectedThreadKey={selectedThread}
       onOpenSettings={() => openWorkspaceTab("settings")}
@@ -92,6 +96,7 @@ export function WorkspaceThreadSidebar({ width }: { readonly width?: number } = 
       }
       spaceMayOpenThread={spaceMayOpen}
       onClearThread={() => navigation.dispatch(StackActions.popToTop())}
+      onOpenThread={selectThreadRoute}
       onOpenThreadPullRequests={openThreadPullRequests}
       onSearchQueryChange={setPrimarySidebarSearchQuery}
       searchQuery={primarySidebarSearchQuery}
