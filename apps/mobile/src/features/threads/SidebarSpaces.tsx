@@ -78,7 +78,7 @@ export function SidebarSpaceBar(props: {
     spaceMemberColour(space, spaces.preferences, spaces.projects, props.machineColours);
   const activeAppearance = active ? appearance(active) : null;
   const actions: MenuAction[] = [
-    { id: "space:all", title: gt("All projects"), state: active === null ? "on" : "off" },
+    { id: "space:all", title: gt`All projects`, state: active === null ? "on" : "off" },
     ...spaces.spaces.map((space): MenuAction => ({
       id: `space:${space.id}`,
       title: space.name,
@@ -89,17 +89,17 @@ export function SidebarSpaceBar(props: {
       : [
           {
             id: "edit",
-            title: gt("Edit “{name}”…", { name: active.name }),
+            title: gt`Edit “${{ name: active.name }}”…`,
             image: "pencil",
           } satisfies MenuAction,
           {
             id: "delete",
-            title: gt("Delete space"),
+            title: gt`Delete space`,
             image: "trash",
             attributes: { destructive: true },
           } satisfies MenuAction,
         ]),
-    { id: "new", title: gt("New space…"), image: "plus" },
+    { id: "new", title: gt`New space…`, image: "plus" },
   ];
   const onAction = ({ nativeEvent }: { readonly nativeEvent: { readonly event: string } }) => {
     const event = nativeEvent.event;
@@ -128,11 +128,9 @@ export function SidebarSpaceBar(props: {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={
-                  active ? gt("Space: {name}", { name: active.name }) : gt("Space: All projects")
+                  active ? gt`Space: ${{ name: active.name }}` : gt`Space: All projects`
                 }
-                accessibilityHint={gt(
-                  "Switch, create, edit, or delete spaces. Swipe sideways to page.",
-                )}
+                accessibilityHint={gt`Switch, create, edit, or delete spaces. Swipe sideways to page.`}
                 disabled={!spaces.loaded}
                 className="min-w-0 shrink flex-row items-center gap-1.5 rounded-lg px-2 py-1.5 active:opacity-70"
               >
@@ -144,8 +142,8 @@ export function SidebarSpaceBar(props: {
                 />
                 <Text numberOfLines={1} className="shrink text-base font-t3-medium text-foreground">
                   {activeAppearance?.mixed
-                    ? gt("{name} · Mixed", { name: active?.name ?? gt("All projects") })
-                    : (active?.name ?? gt("All projects"))}
+                    ? gt`${{ name: active?.name ?? gt`All projects` }} · Mixed`
+                    : (active?.name ?? gt`All projects`)}
                 </Text>
                 <SymbolView
                   name="chevron.down"
@@ -313,12 +311,12 @@ function SidebarSpaceSheet(props: {
         <View className="flex-1 bg-screen" style={{ paddingBottom: insets.bottom }}>
           <SheetHeader
             presentation="inline"
-            title={props.initial ? gt("Edit space") : gt("New space")}
+            title={props.initial ? gt`Edit space` : gt`New space`}
             onCancel={props.onCancel}
             confirm={{
               label: props.initial
-                ? gt("Save", { $context: "verb, saves a space" })
-                : gt("Create", { $context: "verb, creates a space" }),
+                ? gt({ context: "verb, saves a space" })`Save`
+                : gt({ context: "verb, creates a space" })`Create`,
               disabled: trimmedName.length === 0 || !validTypes,
               onPress: save,
             }}
@@ -330,24 +328,24 @@ function SidebarSpaceSheet(props: {
             <Text className="text-sm text-foreground-muted">
               <T>A space shows only its projects' threads. Spaces are saved on this device.</T>
             </Text>
-            <ListSection title={gt("Name")}>
+            <ListSection title={gt`Name`}>
               <TextInput
-                accessibilityLabel={gt("Space name")}
+                accessibilityLabel={gt`Space name`}
                 autoFocus={props.initial === null}
                 className="h-12 px-4 text-base text-foreground"
                 onChangeText={setName}
-                placeholder={gt("Work")}
+                placeholder={gt`Work`}
                 returnKeyType="done"
                 value={name}
               />
             </ListSection>
-            <ListSection title={gt("Group by")}>
+            <ListSection title={gt`Group by`}>
               <Menu
                 actions={(
                   [
-                    ["machine", gt("Machine")],
-                    ["repo", gt("Repo")],
-                    ["work_type", gt("Work type")],
+                    ["machine", gt`Machine`],
+                    ["repo", gt`Repo`],
+                    ["work_type", gt`Work type`],
                   ] as const
                 ).map(([id, title]) => ({ id, title, state: groupBy === id ? "on" : "off" }))}
                 onPressAction={({ nativeEvent }) => {
@@ -357,22 +355,22 @@ function SidebarSpaceSheet(props: {
               >
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={gt("Group by: {group}", {
+                  accessibilityLabel={gt`Group by: ${{
                     group:
                       groupBy === "work_type"
-                        ? gt("Work type")
+                        ? gt`Work type`
                         : groupBy === "machine"
-                          ? gt("Machine")
-                          : gt("Repo"),
-                  })}
+                          ? gt`Machine`
+                          : gt`Repo`,
+                  }}`}
                   className="flex-row items-center justify-between px-4 py-3"
                 >
                   <Text className="text-base text-foreground">
                     {groupBy === "work_type"
-                      ? gt("Work type")
+                      ? gt`Work type`
                       : groupBy === "machine"
-                        ? gt("Machine")
-                        : gt("Repo")}
+                        ? gt`Machine`
+                        : gt`Repo`}
                   </Text>
                   <SymbolView
                     name="chevron.down"
@@ -388,13 +386,13 @@ function SidebarSpaceSheet(props: {
                 everywhere on this device.
               </T>
             </Text>
-            <ListSection title={gt("Color")}>
+            <ListSection title={gt`Color`}>
               <View className="flex-row flex-wrap gap-3 p-4">
                 {SIDEBAR_SPACE_COLORS.map((swatch) => (
                   <Pressable
                     key={swatch}
                     accessibilityRole="radio"
-                    accessibilityLabel={gt("Color {color}", { color: swatch })}
+                    accessibilityLabel={gt`Color ${{ color: swatch }}`}
                     accessibilityState={{ checked: color === swatch }}
                     onPress={() => {
                       setColor(swatch);
@@ -411,7 +409,7 @@ function SidebarSpaceSheet(props: {
               </View>
             </ListSection>
             {groupBy === "machine" ? (
-              <ListSection title={gt("Machines")}>
+              <ListSection title={gt`Machines`}>
                 {props.machines.map((machine) => (
                   <ListToggleRow
                     key={machine.environmentId}
@@ -426,8 +424,8 @@ function SidebarSpaceSheet(props: {
             ) : null}
             {groupBy === "work_type" ? (
               <>
-                <ListSection title={gt("Included work types")}>
-                  {[{ id: "unclassified", name: gt("Unclassified") }, ...workTypes].map((type) => (
+                <ListSection title={gt`Included work types`}>
+                  {[{ id: "unclassified", name: gt`Unclassified` }, ...workTypes].map((type) => (
                     <ListToggleRow
                       key={type.id}
                       label={type.name}
@@ -438,11 +436,11 @@ function SidebarSpaceSheet(props: {
                     />
                   ))}
                 </ListSection>
-                <ListSection title={gt("Manage work types")}>
+                <ListSection title={gt`Manage work types`}>
                   {workTypes.map((type) => (
                     <View key={type.id} className="flex-row items-center gap-3 px-4 py-2">
                       <TextInput
-                        accessibilityLabel={gt("Work type name: {name}", { name: type.name })}
+                        accessibilityLabel={gt`Work type name: ${{ name: type.name }}`}
                         value={type.name}
                         onChangeText={(value) =>
                           setWorkTypes((current) =>
@@ -455,7 +453,7 @@ function SidebarSpaceSheet(props: {
                       />
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={gt("Delete work type {name}", { name: type.name })}
+                        accessibilityLabel={gt`Delete work type ${{ name: type.name }}`}
                         onPress={() =>
                           setWorkTypes((current) => current.filter((item) => item.id !== type.id))
                         }
@@ -469,15 +467,15 @@ function SidebarSpaceSheet(props: {
                   ))}
                   <View className="flex-row items-center gap-3 px-4 py-3">
                     <TextInput
-                      accessibilityLabel={gt("New work type")}
-                      placeholder={gt("Work type name")}
+                      accessibilityLabel={gt`New work type`}
+                      placeholder={gt`Work type name`}
                       value={newType}
                       onChangeText={setNewType}
                       className="min-w-0 flex-1 text-base text-foreground"
                     />
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={gt("Add work type")}
+                      accessibilityLabel={gt`Add work type`}
                       disabled={
                         !newType.trim() ||
                         workTypes.some(
@@ -504,7 +502,7 @@ function SidebarSpaceSheet(props: {
                     <T>Work type names must be unique and nonempty.</T>
                   </Text>
                 ) : null}
-                <ListSection title={gt("Assign repositories")}>
+                <ListSection title={gt`Assign repositories`}>
                   {props.projects.map((project) => {
                     const keys = keysFor(project);
                     const selected = new Set(keys.map((key) => assignments[key] ?? "unclassified"));
@@ -515,7 +513,7 @@ function SidebarSpaceSheet(props: {
                         actions={[
                           {
                             id: "unclassified",
-                            title: gt("Unclassified"),
+                            title: gt`Unclassified`,
                             state: id === "unclassified" ? "on" : "off",
                           },
                           ...workTypes.map((type) => ({
@@ -533,17 +531,15 @@ function SidebarSpaceSheet(props: {
                       >
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityLabel={gt("Work type for {project}", {
-                            project: project.title,
-                          })}
+                          accessibilityLabel={gt`Work type for ${{ project: project.title }}`}
                           className="gap-1 px-4 py-3"
                         >
                           <Text className="text-base text-foreground">{project.title}</Text>
                           <Text className="text-sm text-foreground-muted">
                             {id === undefined
-                              ? gt("Mixed", { $context: "mixed work types" })
+                              ? gt({ context: "mixed work types" })`Mixed`
                               : (workTypes.find((type) => type.id === id)?.name ??
-                                gt("Unclassified"))}
+                                gt`Unclassified`)}
                           </Text>
                         </Pressable>
                       </Menu>
@@ -553,7 +549,7 @@ function SidebarSpaceSheet(props: {
               </>
             ) : null}
             {groupBy === "repo" ? (
-              <ListSection title={gt("Repositories")}>
+              <ListSection title={gt`Repositories`}>
                 {props.projects.length === 0 ? (
                   <Text className="p-4 text-sm text-foreground-muted">
                     <T>No projects yet</T>
