@@ -350,6 +350,20 @@ describe("mobile task permissions", () => {
     expect(state.clearDraft).not.toHaveBeenCalled();
   });
 
+  it("saves G2 dictation as a draft while the workspace is missing", async () => {
+    state.grantedEnvironments.add("secondary");
+    state.freshPending = true;
+    const composer = useThreadComposerState({ ...NO_SIDE_CHATS, workspaceMissing: true });
+
+    expect(await composer.onSendTextMessage("dictated")).toBeNull();
+    expect(state.mergeDraft).toHaveBeenCalledWith("secondary:thread", {
+      text: "dictated",
+      attachments: [],
+    });
+    expect(state.enqueue).not.toHaveBeenCalled();
+    expect(state.setFreshPending).not.toHaveBeenCalled();
+  });
+
   it("keeps an armed fresh session for the message after an approval redirect", async () => {
     state.grantedEnvironments.add("secondary");
     state.freshPending = true;

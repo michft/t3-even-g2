@@ -953,6 +953,10 @@ export function useThreadComposerState(input: {
     }
     const thread = selectedThreadShell;
     const threadKey = scopedThreadKey(thread.environmentId, thread.id);
+    if (input.workspaceMissing) {
+      await mergeComposerDraftContent(threadKey, { text, attachments: [] });
+      return null;
+    }
     const draft = getComposerDraftSnapshot(threadKey);
     const freshContext = isFreshSessionPending(threadKey);
     const metadata = makeQueuedMessageMetadata();
