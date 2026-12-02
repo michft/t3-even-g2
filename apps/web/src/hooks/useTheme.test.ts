@@ -191,7 +191,7 @@ describe("host Appearance publication", () => {
     await published;
     expect(fixture.setTheme).toHaveBeenLastCalledWith("light", "#112233");
     const beforePreview = fixture.setTheme.mock.calls.length;
-    palette.applyThemeColorPreview({ ...custom.colors, canvas: "#ff0000" }, "light");
+    palette.applyThemeColorPreview({ ...custom.colors, canvas: "#ff0000" }, "light", custom.syntax);
     fixture.hook.refreshTheme({ preservePreview: true });
     expect(fixture.setTheme).toHaveBeenCalledTimes(beforePreview);
 
