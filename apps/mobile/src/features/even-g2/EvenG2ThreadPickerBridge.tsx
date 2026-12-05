@@ -40,7 +40,7 @@ function ThreadPickerContent() {
       "updated_at",
     ).map((thread) => ({
       key: scopedThreadKey(thread.environmentId, thread.id),
-      title: thread.title.trim() || gt("Untitled"),
+      title: thread.title.trim() || gt`Untitled`,
       subtitle: [
         savedConnectionsById[thread.environmentId]?.environmentLabel,
         projectNames.get(scopedProjectKey(thread.environmentId, thread.projectId)),

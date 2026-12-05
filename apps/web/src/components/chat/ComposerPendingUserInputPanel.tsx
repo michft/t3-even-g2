@@ -29,19 +29,15 @@ function ComposerPendingUserInputPanel({
       <ComposerBanner.Content>
         <span className="text-sm text-secondary-label" role="status">
           {request.responseCapability === "not_resumable"
-            ? gt("This question is no longer available. Stop or restart the turn to continue.")
-            : gt("Answer question {current} of {total}: {header}", {
-                current: questionIndex + 1,
-                total: request.questions.length,
-                header: question.header,
-              })}
+            ? gt`This question is no longer available. Stop or restart the turn to continue.`
+            : gt`Answer question ${{ current: questionIndex + 1 }} of ${{ total: request.questions.length }}: ${{ header: question.header }}`}
         </span>
       </ComposerBanner.Content>
       {request.dismissible ? (
         <ComposerBanner.Actions>
           <ComposerBanner.Dismiss
-            aria-label={gt("Dismiss question without answering")}
-            title={gt("Dismiss question without answering")}
+            aria-label={gt`Dismiss question without answering`}
+            title={gt`Dismiss question without answering`}
             disabled={disabled || respondingRequestIds.includes(request.requestId)}
             onClick={
               /** Dismiss this asynchronous request without submitting an answer. */ () =>

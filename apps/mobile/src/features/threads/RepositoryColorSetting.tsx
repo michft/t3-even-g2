@@ -14,9 +14,9 @@ export function RepositoryColorSetting(props: { readonly repositoryKey: string }
   const highlight = useRepositoryHighlight(props.repositoryKey);
   const label =
     highlight.override === undefined
-      ? gt("Automatic")
+      ? gt`Automatic`
       : highlight.override === "none"
-        ? gt("None")
+        ? gt`None`
         : m(
             THREAD_HIGHLIGHT_COLORS.find(({ color }) => color === highlight.override?.toLowerCase())
               ?.title ?? highlight.override,
@@ -30,11 +30,11 @@ export function RepositoryColorSetting(props: { readonly repositoryKey: string }
         <RowPressable
           disabled={!highlight.loaded}
           accessibilityRole="button"
-          accessibilityLabel={gt("Repository color, {label}", { label })}
-          accessibilityHint={gt("Choose a color for all threads in this repository on this device")}
+          accessibilityLabel={gt`Repository color, ${{ label }}`}
+          accessibilityHint={gt`Choose a color for all threads in this repository on this device`}
           className="flex-row items-center gap-3 px-4 py-3"
         >
-          <Text className="flex-1 text-base text-foreground">{gt("Repository color")}</Text>
+          <Text className="flex-1 text-base text-foreground">{gt`Repository color`}</Text>
           <Text className="text-base text-foreground-muted">{label}</Text>
           <SymbolView name="chevron.down" size={12} tintColorClassName="accent-foreground-muted" />
         </RowPressable>
