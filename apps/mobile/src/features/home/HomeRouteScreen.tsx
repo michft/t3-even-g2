@@ -10,6 +10,7 @@ import { useGT, useMessages } from "gt-react-native";
 
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
+import { useThreadSearchHistory } from "./useThreadSearchHistory";
 
 import { useProjects } from "../../state/entities";
 import { steadyNavigationThreadShellsAtom } from "../../state/threads";
@@ -68,6 +69,7 @@ export function HomeRouteScreen() {
   const workspace = useWorkspaceTabControls();
   const threadsTab = useWorkspaceTabsSelector((state) => state.tabs.threads);
   const [localSearchQuery, setLocalSearchQuery] = useState("");
+  const [noticeClearance, setNoticeClearance] = useState(0);
   // Phone Home and the retained landscape sidebar share one query across navigation.
   const searchQuery =
     Platform.OS === "android" || deviceType === "phone"
@@ -80,10 +82,12 @@ export function HomeRouteScreen() {
       else setLocalSearchQuery(query);
     }
   };
+  const { remember: rememberQuery } = useThreadSearchHistory(setSearchQuery);
   // Split layouts keep the query; only the stacked layout opens the thread over the list.
   // Android's search field keeps its own open state, which a cleared query would leave open.
   const clearsSearchOnOpen = Platform.OS !== "android" && !layout.usesSplitView;
   const selectThreadRoute = (params: ReactNavigation.RootParamList["Thread"]) => {
+    rememberQuery(searchQuery);
     if (searchQuery !== "" && clearsSearchOnOpen && workspace)
       runWhenHomeCovered(() => workspace.cancelSearch("threads"));
     selectDetail({ name: "Thread", params });
@@ -245,10 +249,12 @@ export function HomeRouteScreen() {
           selectedProjectKey={selectedProjectKey}
           threads={threads}
           visible={visible}
+          noticeClearance={noticeClearance}
         />
         <ThreadUndoNotice
           visible={visible}
           onOpenThread={selectThreadRoute}
+          onClearanceChange={setNoticeClearance}
           tabsClearance={
             Platform.OS === "ios" && workspace
               ? workspace.bottomClearance + SIDEBAR_SPACE_BAR_HEIGHT

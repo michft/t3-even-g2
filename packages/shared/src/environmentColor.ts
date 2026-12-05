@@ -10,7 +10,7 @@ import {
 
 export interface EnvironmentThemeConfig {
   readonly settings: Pick<ServerSettings, "defaultTheme">;
-  readonly environmentThemes?: ReadonlyArray<EnvironmentTheme>;
+  readonly environmentThemes?: ReadonlyArray<EnvironmentTheme> | undefined;
 }
 
 /** Resolve a remote default using only its published palette, never this client's theme library. */

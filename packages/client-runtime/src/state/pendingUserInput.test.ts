@@ -89,6 +89,19 @@ describe("resolvePendingUserInputAnswer", () => {
     expect(resolvePendingUserInputAnswer({ ...multiple, required: true }, undefined)).toBeNull();
   });
 
+  it("submits written replies literally from interactive cards", () => {
+    const question = { ...nativeChoiceQuestion, allowCustomAnswer: true };
+    expect(
+      buildPendingUserInputAnswers(
+        [question],
+        { [question.id]: { customAnswer: "1" } },
+        {
+          interpretTextChoices: false,
+        },
+      ),
+    ).toEqual({ [question.id]: "1" });
+  });
+
   it("accepts a typed option number whose exact provider value is empty", () => {
     const question = { ...nativeChoiceQuestion, options: [{ label: "Empty result", value: "" }] };
     const draft = setPendingUserInputCustomAnswer(question, undefined, "1");
@@ -260,6 +273,42 @@ describe("buildPendingUserInputAnswers", () => {
         scope,
       }),
     ).toBeNull();
+  });
+
+  it("waits for the provider's minimum number of checked options", () => {
+    const targets = {
+      id: "targets",
+      header: "Targets",
+      question: "Where should the tests run?",
+      options: [{ label: "Web" }, { label: "Desktop" }, { label: "Mobile" }],
+      multiSelect: true,
+      minSelections: 2,
+    } as const;
+    const answers = (selectedOptionValues: ReadonlyArray<string>) =>
+      buildPendingUserInputAnswers([targets], { targets: { selectedOptionValues } });
+
+    expect(answers([])).toEqual({ targets: [] });
+    expect(answers(["Web"])).toBeNull();
+    expect(answers(["Web", "Mobile"])).toEqual({ targets: ["Web", "Mobile"] });
+
+    const required = { ...targets, required: true };
+    expect(resolvePendingUserInputAnswer(required, { customAnswer: "1" })).toBeNull();
+    expect(resolvePendingUserInputAnswer(required, { customAnswer: "1, 3" })).toEqual([
+      "Web",
+      "Mobile",
+    ]);
+    for (const draft of [
+      { customAnswer: "CI" },
+      { attachmentCount: 1 },
+      { selectedOptionValues: ["Web"], attachmentCount: 1 },
+    ]) {
+      expect(buildPendingUserInputAnswers([required], { targets: draft })).toBeNull();
+    }
+    expect(
+      buildPendingUserInputAnswers([required], {
+        targets: { selectedOptionValues: ["Web", "Desktop"], attachmentCount: 1 },
+      }),
+    ).toEqual({ targets: ["Web", "Desktop"] });
   });
 
   it("omits an unselected optional single choice and keeps explicit false and empty choices", () => {

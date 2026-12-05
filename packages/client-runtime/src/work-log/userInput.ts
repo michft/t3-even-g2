@@ -90,6 +90,9 @@ export function formatUserInputQuestions(
         question,
         index,
       ) => {
+        const minimum =
+          question.required && question.multiSelect ? question.minSelections : undefined;
+        const canReplyInOwnWords = question.allowCustomAnswer !== false && minimum === undefined;
         const lines = [
           questions.length > 1
             ? `Question ${index + 1} of ${questions.length}: ${question.question}`
@@ -113,17 +116,18 @@ export function formatUserInputQuestions(
               },
             ),
           );
-          if (question.allowCustomAnswer !== false)
+          if (canReplyInOwnWords)
             lines.push(`${question.options.length + 1}. Something else: reply in your own words.`);
           lines.push(
             "",
-            question.multiSelect
-              ? "Reply with one or more option numbers separated by commas."
-              : "Reply with an option number.",
+            minimum !== undefined && minimum > 1
+              ? `Reply with at least ${minimum} option numbers separated by commas.`
+              : question.multiSelect
+                ? "Reply with one or more option numbers separated by commas."
+                : "Reply with an option number.",
           );
         }
-        if (question.allowCustomAnswer !== false)
-          lines.push("Reply in your own words if you prefer.");
+        if (canReplyInOwnWords) lines.push("Reply in your own words if you prefer.");
         return lines.join("\n");
       },
     )
