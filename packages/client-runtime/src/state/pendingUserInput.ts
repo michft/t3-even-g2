@@ -5,6 +5,7 @@ export interface PendingUserInputQuestion {
   readonly id: string;
   readonly options: ReadonlyArray<{ readonly label: string; readonly value?: string | undefined }>;
   readonly multiSelect?: boolean | undefined;
+  readonly minSelections?: number | undefined;
   readonly allowCustomAnswer?: boolean | undefined;
   readonly initialAnswer?: string | undefined;
   readonly required?: boolean | undefined;
@@ -59,19 +60,35 @@ export function normalizeSelectedOptionValues(
   );
 }
 
+/** Interactive cards can submit written replies literally. */
+interface PendingUserInputAnswerOptions {
+  readonly interpretTextChoices?: boolean;
+}
+
 /** The answer to submit for one question, or null while it is unanswered. */
 export function resolvePendingUserInputAnswer(
   question: PendingUserInputQuestion,
   draft: PendingUserInputDraftAnswer | undefined,
+  options?: PendingUserInputAnswerOptions,
 ): PendingUserInputAnswer | null {
   if (draft?.attachmentsBlocked) return null;
+  // Text or attachments cannot stand in for a required minimum of checked options.
+  const selectionsRequired =
+    question.multiSelect === true &&
+    question.required === true &&
+    question.minSelections !== undefined;
   const customAnswer =
-    question.initialAnswer !== undefined
-      ? question.allowCustomAnswer === false
+    options?.interpretTextChoices !== false && question.initialAnswer === undefined
+      ? resolveUserInputTextAnswer(question, draft?.customAnswer ?? "")
+      : question.allowCustomAnswer === false
         ? null
-        : (draft?.customAnswer ?? null)
-      : resolveUserInputTextAnswer(question, draft?.customAnswer ?? "");
-  if (customAnswer !== null) {
+        : question.initialAnswer !== undefined
+          ? (draft?.customAnswer ?? null)
+          : normalizeDraftAnswer(draft?.customAnswer);
+  if (Array.isArray(customAnswer)) {
+    return customAnswer.length >= (question.minSelections ?? 1) ? customAnswer : null;
+  }
+  if (customAnswer !== null && !selectionsRequired) {
     return customAnswer;
   }
   if (question.required === false && question.options.length === 0) {
@@ -83,11 +100,14 @@ export function resolvePendingUserInputAnswer(
     customAnswer ??
     (question.allowCustomAnswer !== false && (draft?.attachmentCount ?? 0) > 0 ? "" : null);
   if (question.multiSelect) {
-    const canSubmitEmptySelection =
-      !question.required && normalizeDraftAnswer(draft?.customAnswer) === null;
-    return selectedOptionValues.length > 0
+    if (selectedOptionValues.length === 0) {
+      const canSubmitEmptySelection =
+        !question.required && normalizeDraftAnswer(draft?.customAnswer) === null;
+      return selectionsRequired ? null : (fallback ?? (canSubmitEmptySelection ? [] : null));
+    }
+    return selectedOptionValues.length >= (question.minSelections ?? 1)
       ? selectedOptionValues
-      : (fallback ?? (canSubmitEmptySelection ? [] : null));
+      : null;
   }
   return selectedOptionValues[0] ?? fallback;
 }
@@ -167,12 +187,13 @@ export function togglePendingUserInputOptionSelection(
 export function buildPendingUserInputAnswers(
   questions: ReadonlyArray<PendingUserInputQuestion>,
   draftAnswers: Record<string, PendingUserInputDraftAnswer>,
+  options?: PendingUserInputAnswerOptions,
 ): Record<string, PendingUserInputAnswer> | null {
   const entries: Array<[string, PendingUserInputAnswer]> = [];
 
   for (const question of questions) {
     const draft = draftAnswers[question.id];
-    const answer = resolvePendingUserInputAnswer(question, draft);
+    const answer = resolvePendingUserInputAnswer(question, draft, options);
     if (answer === null) {
       if (
         question.required === false &&

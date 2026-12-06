@@ -106,7 +106,7 @@ export function SidebarSpaceSwitcher({
     <div className="flex min-w-0 items-center justify-end gap-1">
       <div className="flex min-w-0 items-center gap-0.5 overflow-hidden">
         <SpacePageButton
-          label={gt("All projects")}
+          label={gt`All projects`}
           active={activeSpace === null}
           onClick={() => setActiveSpace(null)}
         >
@@ -128,7 +128,7 @@ export function SidebarSpaceSwitcher({
           render={
             <button
               type="button"
-              aria-label={gt("Space options")}
+              aria-label={gt`Space options`}
               className="inline-flex h-7 min-w-0 max-w-28 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs font-medium text-sidebar-foreground hover:bg-sidebar-row-hover"
             />
           }
@@ -140,7 +140,7 @@ export function SidebarSpaceSwitcher({
             />
           ) : null}
           <span className="truncate">
-            {activeSpace?.name ?? gt("All", { $context: "all projects, sidebar space" })}
+            {activeSpace?.name ?? gt({ context: "all projects, sidebar space" })`All`}
           </span>
           <ChevronUpIcon className="size-3 shrink-0 text-muted-foreground" />
         </MenuTrigger>
@@ -261,7 +261,7 @@ function SidebarSpaceDialog(props: {
     >
       <DialogPopup className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{existing ? gt("Edit space") : gt("New space")}</DialogTitle>
+          <DialogTitle>{existing ? gt`Edit space` : gt`New space`}</DialogTitle>
           <DialogDescription>
             <T>
               A space shows only its projects' threads. Swipe sideways on the thread list to move
@@ -283,7 +283,7 @@ function SidebarSpaceDialog(props: {
               </Label>
               <Input
                 id="sidebar-space-name"
-                placeholder={gt("Work", { $context: "example name for a project space" })}
+                placeholder={gt({ context: "example name for a project space" })`Work`}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 autoFocus
@@ -298,7 +298,7 @@ function SidebarSpaceDialog(props: {
                   <button
                     key={option}
                     type="button"
-                    aria-label={gt("Color {color}", { color: option })}
+                    aria-label={gt`Color ${{ color: option }}`}
                     aria-pressed={color === option}
                     onClick={() => setColor(option)}
                     className={cn(
@@ -354,9 +354,7 @@ function SidebarSpaceDialog(props: {
             <T>Cancel</T>
           </Button>
           <Button onClick={save} disabled={!canSave}>
-            {existing
-              ? gt("Save", { $context: "save changes to a project space" })
-              : gt("Create space")}
+            {existing ? gt({ context: "save changes to a project space" })`Save` : gt`Create space`}
           </Button>
         </DialogFooter>
       </DialogPopup>

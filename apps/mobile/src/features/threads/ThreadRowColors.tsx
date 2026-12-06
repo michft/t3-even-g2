@@ -22,7 +22,7 @@ export const ThreadRowColors = memo(function ThreadRowColors(props: {
       {props.workType?.colour ? (
         <View
           accessible
-          accessibilityLabel={gt("Work type: {name}", { name: props.workType.name })}
+          accessibilityLabel={gt`Work type: ${{ name: props.workType.name }}`}
           pointerEvents="none"
           className="absolute bottom-0 left-4 right-4 h-0.5"
           style={{ backgroundColor: props.workType.colour }}

@@ -8,7 +8,7 @@ import {
   buildPendingUserInputAnswers,
   type PendingUserInputDraftAnswer,
 } from "@t3tools/client-runtime/state/pending-user-input";
-import type { PendingUserInput } from "../../lib/threadActivity";
+import type { PendingUserInput } from "@t3tools/client-runtime/work-log/thread-feed";
 import { setComposerDraftText, getComposerDraftSnapshot } from "../../state/use-composer-drafts";
 import { replaceTextSelection } from "@t3tools/client-runtime/text-paste";
 import type { RuntimeRequestId } from "@t3tools/contracts";
@@ -104,17 +104,13 @@ function PendingQuestionComposer(
           accessibilityLiveRegion="polite"
         >
           {props.request.responseCapability === "not_resumable"
-            ? gt("This question is no longer available. Stop or restart the turn to continue.")
-            : gt("Answer question {current} of {total}: {header}", {
-                current: props.questionIndex + 1,
-                total: props.request.questions.length,
-                header: question.header,
-              })}
+            ? gt`This question is no longer available. Stop or restart the turn to continue.`
+            : gt`Answer question ${{ current: props.questionIndex + 1 }} of ${{ total: props.request.questions.length }}: ${{ header: question.header }}`}
         </Text>
         {props.questionIndex > 0 ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={gt("Previous question")}
+            accessibilityLabel={gt`Previous question`}
             onPress={props.onPrevious}
           >
             <Text className="font-sans text-sm text-foreground-secondary">
@@ -125,7 +121,7 @@ function PendingQuestionComposer(
         {props.request.dismissible ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={gt("Dismiss question without answering")}
+            accessibilityLabel={gt`Dismiss question without answering`}
             disabled={!props.composer.canOperateThread || responding || disconnected}
             onPress={
               /** Dismiss the active request through its existing user-input callback. */ () => {
@@ -152,12 +148,12 @@ function PendingQuestionComposer(
         draftAttachments={attachments.attachments}
         placeholder={
           question.initialAnswer !== undefined
-            ? gt("Edit the proposed answer…")
+            ? gt`Edit the proposed answer…`
             : question.multiSelect
-              ? gt("Reply with numbers, separated by commas…")
+              ? gt`Reply with numbers, separated by commas…`
               : question.allowCustomAnswer === false
-                ? gt("Reply with an option number…")
-                : gt("Reply with a number or your own words…")
+                ? gt`Reply with an option number…`
+                : gt`Reply with a number or your own words…`
         }
         activeThreadBusy={false}
         queuedEdit={null}
@@ -165,12 +161,12 @@ function PendingQuestionComposer(
         sendBlockedReason={
           disabled
             ? disconnected
-              ? gt("Reconnect to send answers")
+              ? gt`Reconnect to send answers`
               : responding
-                ? gt("Sending answers…")
-                : gt("Question unavailable")
+                ? gt`Sending answers…`
+                : gt`Question unavailable`
             : !activeAnswer
-              ? gt("Enter an answer")
+              ? gt`Enter an answer`
               : null
         }
         onChangeDraftMessage={changeText}
