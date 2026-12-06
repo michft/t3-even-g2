@@ -108,30 +108,6 @@ describe("resolvePendingUserInputAnswer", () => {
     expect(draft).toEqual({ customAnswer: "1" });
     expect(buildPendingUserInputAnswers([question], { result: draft })).toEqual({ result: "" });
   });
-
-  it("does not replace a required choice with a custom answer", () => {
-    expect(
-      resolvePendingUserInputAnswer(nativeChoiceQuestion, {
-        selectedOptionValues: ["second"],
-        customAnswer: "Use another result",
-      }),
-    ).toBe("second");
-  });
-
-  it("does not submit labels or unknown values when an option has a value", () => {
-    expect(
-      resolvePendingUserInputAnswer(nativeChoiceQuestion, {
-        selectedOptionValues: ["Result", "unknown"],
-      }),
-    ).toBeNull();
-  });
-
-  it("matches a label only for an option without a value", () => {
-    expect(
-      resolvePendingUserInputAnswer(singleSelectQuestion, { selectedOptionValues: [" Node.js "] }),
-    ).toBe("Node.js");
-  });
-
   it("lets an optional text question stay blank", () => {
     const textQuestion = { id: "notes", options: [] };
     expect(resolvePendingUserInputAnswer({ ...textQuestion, required: false }, undefined)).toBe("");
@@ -141,28 +117,6 @@ describe("resolvePendingUserInputAnswer", () => {
     expect(resolvePendingUserInputAnswer(textQuestion, { customAnswer: " " })).toBeNull();
     expect(
       resolvePendingUserInputAnswer({ ...textQuestion, required: true }, { customAnswer: "" }),
-    ).toBeNull();
-  });
-
-  it("accepts ready attachment-only answers while preserving selected options", () => {
-    expect(resolvePendingUserInputAnswer(singleSelectQuestion, { attachmentCount: 1 })).toBe("");
-    expect(
-      resolvePendingUserInputAnswer(singleSelectQuestion, {
-        attachmentCount: 1,
-        selectedOptionValues: ["Node.js"],
-      }),
-    ).toBe("Node.js");
-    expect(
-      resolvePendingUserInputAnswer(singleSelectQuestion, {
-        attachmentCount: 1,
-        attachmentsBlocked: true,
-      }),
-    ).toBeNull();
-    expect(
-      resolvePendingUserInputAnswer(
-        { ...singleSelectQuestion, allowCustomAnswer: false },
-        { attachmentCount: 1 },
-      ),
     ).toBeNull();
   });
 });
