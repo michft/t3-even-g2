@@ -212,8 +212,7 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
                   <SettingsRow key={id} {...row} />
                 ))}
               </SettingsSection>
-              {Platform.OS === "ios" &&
-              section.rows.some((row) => row.id === "SettingsMicrophone") ? (
+              {Platform.OS === "ios" && section.rows.some((row) => row.id === "SettingsVoice") ? (
                 <SettingsSection title={gt`Even G2`}>
                   <EvenG2SettingsRows />
                 </SettingsSection>
