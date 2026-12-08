@@ -177,7 +177,7 @@ function begin(kind: "files" | "media" | "paste") {
     kind === "files"
       ? hook.onPickFiles()
       : kind === "media"
-        ? hook.onPickMedia()
+        ? hook.onPickMedia("library")
         : hook.onPasteImages([image.fileUri]);
   return {
     key: hook.key,
