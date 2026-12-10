@@ -1,11 +1,15 @@
 import { msg } from "gt-react-native";
 import { m } from "../../i18n/messages";
-import { convertPastedImagesToAttachments } from "../../lib/composerImages";
+import {
+  convertPastedImagesToAttachments,
+  pickComposerFiles,
+  pickComposerMedia,
+  type ComposerMediaSource,
+} from "../../lib/composerImages";
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS, type UserInputQuestion } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { Alert } from "react-native";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { pickComposerFiles, pickComposerMedia } from "../../lib/composerImages";
 import { useThreadSelection } from "../../state/use-thread-selection";
 import { useServerConfigs } from "../../state/entities";
 import { appAtomRegistry } from "../../state/atom-registry";
@@ -154,7 +158,7 @@ export function useQuestionAttachments(props: {
       : "";
   const attachments = drafts[key]?.attachments ?? [];
   /** Attach picked files within the request-wide limit while this question remains active. */
-  const pick = async (kind: "media" | "files") => {
+  const pick = async (kind: ComposerMediaSource | "files") => {
     if (!canAttach || props.disabled || !selectedThread) return;
     const scope = pickerScope.current;
     changeQuestionAttachmentPreparation(key, 1);
@@ -171,6 +175,7 @@ export function useQuestionAttachments(props: {
                 })
               : await pickComposerMedia({
                   existingCount,
+                  source: kind,
                   maxVideoBytes: capabilities?.fileAttachments?.maxUploadBytes,
                 });
           const picked = "files" in result ? result.files : result.attachments;
@@ -210,7 +215,7 @@ export function useQuestionAttachments(props: {
     attachments,
     canAttach,
     /** Pick media into the active question's attachment draft within request-wide limits. */
-    onPickMedia: () => pick("media"),
+    onPickMedia: (source: ComposerMediaSource) => pick(source),
     /** Pick documents into the active question's attachment draft within request-wide limits. */
     onPickFiles: () => pick("files"),
     onPasteImages: pasteImages,
