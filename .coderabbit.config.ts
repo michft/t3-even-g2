@@ -132,7 +132,7 @@ export default defineConfig((ctx) => ({
     request_changes_workflow: false,
     allow_author_approval: !isGated(ctx),
     auto_review: {
-      enabled: true,
+      enabled: false,
       ignore_title_keywords: ["merge T3 Nightly"],
     },
     pre_merge_checks: {
