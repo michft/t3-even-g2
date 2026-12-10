@@ -7,11 +7,9 @@ import "./src/features/files/text-decoder-polyfill";
 // Record errors thrown while the rest of the app loads.
 import "./src/features/observability/observe";
 import { registerRootComponent, requireOptionalNativeModule } from "expo";
-import "react-native-gesture-handler";
+import { createElement, useEffect, useState, type ComponentType } from "react";
 import { LogBox } from "react-native";
-import { featureFlags } from "react-native-screens";
-
-/** Select the isolated root before normal App imports can open saved connections. */
+/** Select the isolated root before normal startup or App imports can open saved connections. */
 function nativeConnectionSmokeEnabled(): boolean {
   try {
     return (
@@ -24,15 +22,53 @@ function nativeConnectionSmokeEnabled(): boolean {
   }
 }
 
-// Enables iOS FormSheet sizing for nested native stacks in non-fitToContents sheets.
-featureFlags.experiment.synchronousScreenUpdatesEnabled = true;
-
 if (process.env.EXPO_PUBLIC_SHOWCASE === "1") {
   LogBox.ignoreAllLogs();
 }
 
-const App: typeof import("./src/App").default = nativeConnectionSmokeEnabled()
-  ? require("./src/features/development/native-connection-smoke").default
-  : require("./src/App").default;
+if (nativeConnectionSmokeEnabled()) {
+  const SmokeApp = (
+    require("./src/features/development/native-connection-smoke") as typeof import("./src/features/development/native-connection-smoke")
+  ).default;
+  registerRootComponent(SmokeApp);
+} else {
+  // Pin the splash screen and start storage/connection startup before evaluating App's UI graph.
+  const { waitForEarlyStartup } = require("./src/startup") as typeof import("./src/startup");
+  let loadedApp: ComponentType | null = null;
+  let loadAppPromise: Promise<ComponentType> | null = null;
 
-registerRootComponent(App);
+  const loadApp = (): ComponentType => {
+    if (loadedApp !== null) return loadedApp;
+    require("react-native-gesture-handler");
+    const { featureFlags } =
+      require("react-native-screens") as typeof import("react-native-screens");
+    // Enables iOS FormSheet sizing for nested native stacks in non-fitToContents sheets.
+    featureFlags.experiment.synchronousScreenUpdatesEnabled = true;
+    loadedApp = (require("./src/App") as typeof import("./src/App")).default;
+    return loadedApp;
+  };
+
+  const startAppLoad = (): Promise<ComponentType> => {
+    loadAppPromise ??= waitForEarlyStartup().then(loadApp);
+    return loadAppPromise;
+  };
+
+  void startAppLoad();
+
+  function LaunchRoot() {
+    const [App, setApp] = useState<ComponentType | null>(() => loadedApp);
+    useEffect(() => {
+      if (App !== null) return;
+      let active = true;
+      void startAppLoad().then((resolved) => {
+        if (active) setApp(() => resolved);
+      });
+      return () => {
+        active = false;
+      };
+    }, [App]);
+    return App === null ? null : createElement(App);
+  }
+
+  registerRootComponent(LaunchRoot);
+}

@@ -51,6 +51,8 @@ class ConfigSocket extends EventTarget {
     expect(request.payload).toEqual({
       usageLimitSources: true,
       usageLimitsCommand: true,
+      discoveryDeltas: true,
+      checkStampDeltas: true,
       workspaceSnapshotsOnDemand: true,
     });
     this.dispatchEvent(
