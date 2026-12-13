@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - Private host-side deployment preflight; never bundles credentials.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- Private host-side deployment preflight; never bundles credentials.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";

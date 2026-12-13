@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Host-only fixture verifies private file modes and cleanup.
+// oxlint-disable effecttsgo/node-builtin-import -- Host-only fixture verifies private file modes and cleanup.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
