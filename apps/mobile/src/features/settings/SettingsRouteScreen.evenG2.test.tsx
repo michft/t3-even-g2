@@ -30,6 +30,7 @@ vi.mock("../../native/native-layout-metrics", () => ({
   useNativeColumnLayoutMetrics: () => null,
 }));
 vi.mock("../cloud/publicConfig", () => ({ hasCloudPublicConfig: () => false }));
+vi.mock("../layout/account-presentation", () => ({ openAccount: () => {} }));
 vi.mock("../layout/adaptive-workspace-context", () => ({
   useAdaptiveWorkspaceLayout: () => ({ layout: { usesSplitView: false } }),
 }));

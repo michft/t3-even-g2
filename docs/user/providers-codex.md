@@ -47,6 +47,7 @@ T3 Code can also run its own Codex runtime on a ChatGPT account connection. Open
 
 ## Features and options
 
+- Choose **Persistent** under **Reasoning** in the model picker to let Codex work longer on a task. This can use up your limits faster. Choose another level to turn it off. Only models and accounts that offer Persistent show it.
 - **Image generation**: Supported when your Codex version, model, and account allow it. If disabled in Codex config, add `-c features.image_generation=true` to the instance's **Launch arguments** (applies to new sessions).
 - **Async questions**: Codex can ask a question while continuing to work.
   Reply in the composer with an option number or permitted custom text. Separate
