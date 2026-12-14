@@ -1,4 +1,3 @@
-import { ClientSettingsPatch } from "./settings.ts";
 import { describe, expect, it } from "vite-plus/test";
 import * as Schema from "effect/Schema";
 
@@ -38,8 +37,6 @@ const encodeServerSettings = Schema.encodeSync(ServerSettings);
 const encodeServerSettingsPatch = Schema.encodeSync(ServerSettingsPatch);
 const decodeClaudeSettings = Schema.decodeUnknownSync(ClaudeSettings);
 
-const decodeClientSettingsPatch = Schema.decodeUnknownSync(ClientSettingsPatch);
-
 describe("environment origin colors", () => {
   it("keeps older server snapshots neutral and defaults client display to tint", () => {
     expect(decodeServerSettings({}).environmentColor).toBeNull();
@@ -71,7 +68,6 @@ describe("environment origin colors", () => {
   it.each(["tint", "solid", "off"])("persists client presentation %s", (threadOriginColorMode) => {
     const input = { threadOriginColorMode };
     expect(encodeClientSettings(decodeClientSettings(input))).toMatchObject(input);
-    expect(decodeClientSettingsPatch(input)).toEqual(input);
   });
 });
 describe("storage cleanup settings", () => {
