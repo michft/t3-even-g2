@@ -569,7 +569,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const preserveDisclosurePosition = (anchorKey: string, pauseLiveFollow = false) => {
     const list = listRef.current;
     if (!list || (!pauseLiveFollow && isWorking && list.getState().isFollowingEnd)) return;
-    navigateTimeline();
     list.cancelScroll();
     list.anchorVisibleContent({ key: anchorKey });
   };
