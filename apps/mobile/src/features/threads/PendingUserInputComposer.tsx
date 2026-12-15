@@ -176,14 +176,16 @@ function PendingQuestionComposer(
         onNativePasteText={
           /** Paste into the native selection and synchronize the question draft. */ async (
             paste,
-          ) =>
+          ) => {
             changeText(
               replaceTextSelection({
                 value: paste.value,
                 selection: paste.selection,
                 text: paste.text,
               }).value,
-            )
+            );
+            return true;
+          }
         }
         onRemoveDraftImage={attachments.onRemove}
         onSendMessage={
