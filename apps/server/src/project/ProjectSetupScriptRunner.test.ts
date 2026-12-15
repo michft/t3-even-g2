@@ -475,7 +475,8 @@ describe("ProjectSetupScriptRunner", () => {
       yield* emitOutput(`\x1b[?2004h\x1b[?2004l\r\n${sentinel}0\r\n$ `);
       const done = yield* completion.pipe(Effect.forkChild({ startImmediately: true }));
       yield* TestClock.adjust("999 millis");
-      expect(done.pollUnsafe()).toBeDefined();
+      // closeIdle persists history via Node fs; TestClock stays below the 1s prompt timeout.
+      expect(yield* Fiber.join(done)).toMatchObject({ exitCode: 0 });
     }),
   );
 
