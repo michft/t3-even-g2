@@ -1,5 +1,5 @@
-import { msg } from "gt-react-native";
-import { m, type MessageResolver } from "../../i18n/messages";
+import { mSource, msg } from "gt-react-native";
+import type { MessageResolver } from "../../i18n/messages";
 
 /** Matches phone activity while a glasses submission waits for an assistant reply. */
 export function evenG2ThreadActivityText(
@@ -11,7 +11,7 @@ export function evenG2ThreadActivityText(
     readonly queued: boolean;
     readonly working: boolean;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   if (!input.connected) return resolve(msg("Waiting for connection…"));
   if (input.hasError) return resolve(msg("Check error on phone"));

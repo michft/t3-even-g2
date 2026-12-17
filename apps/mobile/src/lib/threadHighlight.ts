@@ -1,5 +1,5 @@
-import { msg } from "gt-react-native";
-import { m, type MessageResolver } from "../i18n/messages";
+import { mSource, msg } from "gt-react-native";
+import type { MessageResolver } from "../i18n/messages";
 import type { MenuAction } from "@react-native-menu/menu";
 
 export type ThreadHighlightOverride = "none" | `#${string}`;
@@ -48,7 +48,7 @@ export function updateThreadHighlight(
 export function highlightMenuActions(
   override: ThreadHighlightOverride | undefined,
   options: { readonly prefix: string; readonly defaultTitle: string },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): MenuAction[] {
   const { prefix, defaultTitle } = options;
   return [

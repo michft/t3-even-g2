@@ -1,5 +1,5 @@
-import { msg } from "gt-react-native";
-import { m, type MessageResolver } from "../../i18n/messages";
+import { mSource, msg } from "gt-react-native";
+import type { MessageResolver } from "../../i18n/messages";
 import type { NativeStackHeaderItem } from "@react-navigation/native-stack";
 
 import { withNativeGlassHeaderItem } from "../layout/native-glass-header-items";
@@ -14,7 +14,7 @@ export function createSidebarHeaderItems(
   input: {
     readonly onOpenSettings: () => void;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): NativeStackHeaderItem[] {
   return [
     withNativeGlassHeaderItem({
