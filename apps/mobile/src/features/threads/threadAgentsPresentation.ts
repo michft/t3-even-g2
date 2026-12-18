@@ -10,8 +10,16 @@ import {
   type RuntimeSubagent,
   type SubagentWorkflowGroup,
 } from "@t3tools/client-runtime/state/subagentRuntime";
+import {
+  isSubagentShellActive,
+  type ThreadSubagentOverviewRow,
+  type ThreadSubagentsOverview,
+} from "@t3tools/client-runtime/state/thread-subagents";
+import { subagentRequest } from "@t3tools/client-runtime/state/threads";
 import { REASONING_EFFORT_OPTION_IDS } from "@t3tools/client-runtime/state/thread-execution";
 import {
+  ThreadId,
+  type OrchestrationV2ThreadShell,
   orchestrationV2SubagentDisplayStatus,
   type OrchestrationV2Subagent,
   type ServerProvider,
@@ -205,4 +213,77 @@ export function workflowMemberDetail(
     detail: subagentCardPreview(member),
     error: member.status === "failed" ? subagentCardDetail(member.error) : null,
   };
+}
+
+/** Filters the agent tree while preserving the path to matching children. */
+export type AgentFilter = "all" | "needs" | "live";
+
+/** Distinguish approvals from input using the request owned by this child. */
+export function agentRequestLabel(
+  shell: OrchestrationV2ThreadShell | null,
+  resolve: MessageResolver = mSource,
+): string | null {
+  const request = shell === null ? null : subagentRequest(shell);
+  if (request === "approval") return resolve(msg("Needs approval"));
+  if (request === "user_input") return resolve(msg("Needs your input"));
+  return null;
+}
+
+/** Keep matching descendants and the workflow phases needed to reach them. */
+export function filterAgentOverview(
+  overview: ThreadSubagentsOverview,
+  shells: readonly OrchestrationV2ThreadShell[],
+  filter: AgentFilter,
+): Pick<ThreadSubagentsOverview, "rows" | "workflowMemberDescendants"> {
+  if (filter === "all") return overview;
+  const byId = new Map(shells.map((shell) => [shell.id, shell]));
+  const descendants = new Map<ThreadId, readonly ThreadSubagentOverviewRow[]>();
+  const matchesMember = (member: RuntimeSubagent) => {
+    const id = member.childThreadId === null ? null : ThreadId.make(member.childThreadId);
+    if (id !== null && descendants.has(id)) return true;
+    const shell = id === null ? undefined : byId.get(id);
+    return filter === "live"
+      ? shell
+        ? isSubagentShellActive(shell)
+        : isActiveSubagentStatus(member.status)
+      : shell !== undefined && subagentRequest(shell) !== null;
+  };
+
+  function prune(rows: readonly ThreadSubagentOverviewRow[]) {
+    const kept: ThreadSubagentOverviewRow[] = [];
+    // Rows are parent-first. In reverse, a deeper retained row needs this ancestor.
+    for (const row of [...rows].reverse()) {
+      const group = row.workflowGroup;
+      const workflowGroup =
+        group === null
+          ? null
+          : {
+              ...group,
+              phases: group.phases.flatMap((phase) => {
+                const members = phase.members.filter(matchesMember);
+                return members.length ? [{ ...phase, members }] : [];
+              }),
+              unphasedMembers: group.unphasedMembers.filter(matchesMember),
+            };
+      const matched =
+        filter === "live"
+          ? row.active
+          : row.childShell !== null && subagentRequest(row.childShell) !== null;
+      if (
+        matched ||
+        (kept.at(-1)?.depth ?? -1) > row.depth ||
+        workflowGroup?.phases.length ||
+        workflowGroup?.unphasedMembers.length
+      ) {
+        kept.push(workflowGroup === null ? row : { ...row, workflowGroup });
+      }
+    }
+    return kept.reverse();
+  }
+
+  for (const [id, rows] of overview.workflowMemberDescendants) {
+    const kept = prune(rows);
+    if (kept.length) descendants.set(id, kept);
+  }
+  return { rows: prune(overview.rows), workflowMemberDescendants: descendants };
 }

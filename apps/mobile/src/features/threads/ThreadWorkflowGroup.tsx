@@ -25,6 +25,7 @@ import { useThreadShell } from "../../state/entities";
 import { SubagentProviderSegment, useSubagentProvider, type SubagentProvider } from "./SubagentRow";
 import { SUBAGENT_TONE_TEXT_CLASS, SubagentStatusDot } from "./SubagentStatusDot";
 import {
+  agentRequestLabel,
   nextWorkflowSelection,
   resolveSubagentRowPresentation,
   workflowMemberDetail,
@@ -47,6 +48,7 @@ export function ThreadWorkflowGroup(props: {
   readonly environmentId: EnvironmentId;
   readonly subagent: OrchestrationV2Subagent;
   readonly group: SubagentWorkflowGroup;
+  readonly expandMatches?: boolean;
   readonly onOpen: (threadId: ThreadId) => void;
   readonly memberDescendants?: ReadonlyMap<ThreadId, ReadonlyArray<ThreadSubagentOverviewRow>>;
   /** Renders a member's descendants, flattened parent-first, under the member's row. */
@@ -57,8 +59,14 @@ export function ThreadWorkflowGroup(props: {
   const m = useMessages();
   // Members run on the workflow's provider instance.
   const provider = useSubagentProvider(props.environmentId, props.subagent);
-  const [selected, setSelected] = useState<string | null>(null);
   const rail = workflowRail(group, m);
+  const [selection, setSelected] = useState<string | null>(
+    props.expandMatches ? (rail[0]?.key ?? null) : null,
+  );
+  const selected =
+    props.expandMatches && selection !== null && !rail.some((item) => item.key === selection)
+      ? (rail[0]?.key ?? null)
+      : selection;
   const open = rail.find((item) => item.key === selected);
   const label = group.workflow.workflowName ?? group.workflow.title;
   const { statusLabel, tone } = resolveSubagentRowPresentation(props.subagent, false, m);
@@ -213,6 +221,7 @@ function WorkflowMemberRow(props: {
     m,
   );
   const { detail, error } = workflowMemberDetail(member);
+  const statusLabel = agentRequestLabel(shell?.source ?? null, m) ?? presentation.statusLabel;
   const metadata = workflowMemberMetadata(member, props.provider.provider, m);
   const labels = [metadata.model, metadata.effort].filter((value) => value !== null);
   const providerName = props.provider.provider
@@ -231,7 +240,7 @@ function WorkflowMemberRow(props: {
             textRole="label"
             className={cn("shrink-0 font-t3-medium", SUBAGENT_TONE_TEXT_CLASS[presentation.tone])}
           >
-            {presentation.statusLabel}
+            {statusLabel}
           </Text>
           {cached === null ? (
             <WorkflowElapsed timing={member} />
@@ -287,7 +296,7 @@ function WorkflowMemberRow(props: {
       onPress={threadId !== null && shell !== null ? () => props.onOpen(threadId) : undefined}
       accessibilityLabel={[
         presentation.title,
-        presentation.statusLabel,
+        statusLabel,
         ...(cached === null ? [] : [cached]),
         ...(providerName === null ? [] : [providerName]),
         ...labels,
