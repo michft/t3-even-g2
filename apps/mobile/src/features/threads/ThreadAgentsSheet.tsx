@@ -23,12 +23,13 @@ import * as DateTime from "effect/DateTime";
 import { Atom } from "effect/reactivity";
 import * as Haptics from "expo-haptics";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react-native";
-import { use } from "react";
+import { use, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppBar } from "../../components/ui/AppBar";
 import { ListSection } from "../../components/ui/ListSection";
+import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { SheetPane } from "../../components/ui/SheetPane";
 import { AppText as Text } from "../../components/ui/AppText";
@@ -43,7 +44,12 @@ import {
 import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import { SubagentMetadataSegments } from "./SubagentRow";
 import { SUBAGENT_TONE_TEXT_CLASS, SubagentStatusDot } from "./SubagentStatusDot";
-import { resolveSubagentRowPresentation } from "./threadAgentsPresentation";
+import {
+  type AgentFilter,
+  agentRequestLabel,
+  filterAgentOverview,
+  resolveSubagentRowPresentation,
+} from "./threadAgentsPresentation";
 import { useVisibleElapsedClock } from "./use-visible-second-clock";
 import { useSubagentStop } from "./useSubagentStop";
 import { MetaSeparator, ThreadWorkflowGroup } from "./ThreadWorkflowGroup";
@@ -164,6 +170,8 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
   ];
   const reach = useLinkedThreadReach(target.environmentId, reachSubagents);
   const hasLiveAgent = overview.liveCount > 0;
+  const [filter, setFilter] = useState<AgentFilter>("all");
+  const visible = filterAgentOverview(overview, descendantShells, filter);
 
   const openChildThread = (child: SubagentThreadTarget, title: string | null = null) => {
     void Haptics.selectionAsync();
@@ -230,7 +238,7 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
     if (last?.kind === "agents") last.nodes.push(node);
     else sections.push({ kind: "agents", nodes: [node] });
   };
-  for (const node of nestAgentRows(overview.rows)) {
+  for (const node of nestAgentRows(visible.rows)) {
     const { workflowGroup, subagent, rawSubagent } = node.row;
     if (workflowGroup === null || subagent === null) {
       addAgent(node);
@@ -254,20 +262,31 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
       contentContainerClassName="gap-4 px-5 pt-2 pb-6"
       contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
     >
+      <SegmentedControl<AgentFilter>
+        options={[
+          { value: "all", label: gt`All` },
+          { value: "needs", label: gt`Needs you` },
+          { value: "live", label: gt`Live` },
+        ]}
+        selected={filter}
+        onSelect={setFilter}
+        role="tab"
+      />
       {sections.length === 0 ? (
         <Text className="pt-6 text-center text-sm text-foreground-muted">
-          <T>No agents yet</T>
+          {filter === "all" ? gt`No agents yet` : gt`No matching agents`}
         </Text>
       ) : (
         sections.map((section) => {
           if (section.kind === "workflow") {
             return (
               <ThreadWorkflowGroup
-                key={section.node.row.key}
+                key={`${filter}:${section.node.row.key}`}
+                expandMatches={filter !== "all"}
                 environmentId={target.environmentId}
                 subagent={section.subagent}
                 group={section.group}
-                memberDescendants={overview.workflowMemberDescendants}
+                memberDescendants={visible.workflowMemberDescendants}
                 renderDescendants={(rows) => (
                   <AgentBranches nodes={nestAgentRows(rows)} level={1} tree={tree} />
                 )}
@@ -436,7 +455,7 @@ function AgentRow(props: {
             textRole="label"
             className={cn("shrink-0 font-t3-medium", SUBAGENT_TONE_TEXT_CLASS[presentation.tone])}
           >
-            {presentation.statusLabel}
+            {agentRequestLabel(row.childShell, messages) ?? presentation.statusLabel}
           </Text>
           <AgentElapsed row={row} tickSeconds={props.tickSeconds} />
           {presentation.runsOn !== null ? (

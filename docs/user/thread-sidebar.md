@@ -164,6 +164,14 @@ keeps the colors and work-type assignments.
 - **Running dev servers** (web/desktop): The thread details card lists local servers started by the thread's terminals or Claude agent with their ports. Click one to open it in the browser panel, or **Stop** to end it (macOS/Linux only).
 - **Customize thread details**: Right-click the thread details card or open **Settings → Appearance → Thread details** to show/hide rows.
 
+## Open a surface on iPhone or iPad
+
+Open a thread and tap **Open a surface** in the toolbar. On iPhone you can also swipe left from the right edge of the conversation. Swipe right from the left edge of the panel to return to your draft. The thread list stays to the left of the conversation.
+
+On a wide iPad the panel opens beside the thread. Tap the toolbar button again to hide it. Narrow windows use a sheet. Use **+** in the panel to see the available tools, or switch directly between tabs. Files, Git, terminal and preview options depend on the thread, host and permissions.
+
+In **Subagents**, choose **Needs you** to find approval and input requests, or **Live** for active work. Tap an agent to open its thread. **Workflows** shows runs from connected environments. Use **Needs you** to review individual questions, check the evidence and confirm your answer.
+
 ## Open a thread beside the one you are in
 
 On web and desktop, subagents, side chats, and [threads on linked machines](./remote-access.md#read-a-linked-machines-threads) open as a tab in the right panel by default so your main thread stays visible.

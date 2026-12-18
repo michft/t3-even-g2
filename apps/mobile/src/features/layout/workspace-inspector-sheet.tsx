@@ -1,3 +1,8 @@
+import { Modal, Platform } from "react-native";
+import Animated, { SlideInRight } from "react-native-reanimated";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useDeviceType } from "../../native/native-layout-metrics";
+import { SurfaceSwipe } from "./SurfaceSwipe";
 import { createContext, useRef, useState } from "react";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -20,6 +25,7 @@ export function WorkspaceInspectorSheet(props: {
   readonly onClose: () => void;
   readonly content: InspectorContent | undefined;
 }) {
+  const phone = useDeviceType() === "phone";
   const insets = useSafeAreaInsets();
   // Stays mounted until the sheet has finished closing, so it doesn't empty as it slides away.
   // Each opening gets a fresh native sheet, even one that starts while the last is closing.
@@ -47,6 +53,41 @@ export function WorkspaceInspectorSheet(props: {
     props.onClose();
   };
   if (!presented.mounted) return null;
+  if (
+    Platform.OS === "ios" &&
+    phone &&
+    props.content?.panes.some((pane) => pane.key === "surfaces")
+  ) {
+    return (
+      <Modal
+        key={presented.session}
+        visible={props.open}
+        onDismiss={closed}
+        onRequestClose={() => close()}
+        transparent
+        supportedOrientations={["portrait", "landscape"]}
+      >
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <SurfaceSwipe back onSwipe={() => close()}>
+            <Animated.View
+              accessibilityViewIsModal
+              onAccessibilityEscape={() => close()}
+              className="flex-1 bg-background"
+              entering={SlideInRight.duration(220)}
+            >
+              <InspectorSheetContext value={close}>
+                <RoutedFormSheetContext value={false}>
+                  <PaneContext value="inspector">
+                    <InspectorPanes content={props.content} onClose={() => close()} />
+                  </PaneContext>
+                </RoutedFormSheetContext>
+              </InspectorSheetContext>
+            </Animated.View>
+          </SurfaceSwipe>
+        </GestureHandlerRootView>
+      </Modal>
+    );
+  }
   return (
     <PaneSheet
       key={presented.session}

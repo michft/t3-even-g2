@@ -15497,5 +15497,20 @@
   "2a2fa6943d984b86": "Jednolity",
   "355e9b7d4df7a04a": "Zabarwienie po lewej",
   "0de97e61c7c7b775": "Zabarwienie po prawej",
-  "4374d4134e14f58d": "Zabarwienie po lewej odpowiada kolorowi serwera. Zabarwienie po prawej odpowiada kolorowi repozytorium."
+  "4374d4134e14f58d": "Zabarwienie po lewej odpowiada kolorowi serwera. Zabarwienie po prawej odpowiada kolorowi repozytorium.",
+  "b43641ed4dc3539a": "Przepływy pracy",
+  "59f45701bd4bee23": "Git i zmiany",
+  "1764defd1d3b1deb": "Urządzenie",
+  "4aade0e144617518": "Przeglądarka",
+  "4b9c93233892cbf2": ["Potwierdź ", ["choice"]],
+  "dd35696b82659cbb": "Wróć do pytań",
+  "e2b5e0260c8382b1": "To pytanie nie jest już dostępne.",
+  "2e84009bcaaa4f0d": "Szukaj pytań lub tagów",
+  "be4213d912871fbf": "Brak pasujących pytań.",
+  "cc61c0e08d01bcfe": "Wszystkie",
+  "4b4347a583a51a97": "Do decyzji",
+  "13de75e54231d1f7": "Aktywne",
+  "47b107f409ed055d": "Brak pasujących agentów",
+  "020bb355b57545fd": "Zamknij panel",
+  "b89d7e6572690055": "Otwórz panel"
 }
