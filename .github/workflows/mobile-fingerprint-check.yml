@@ -104,11 +104,8 @@ jobs:
           # and compare against its first parent, rather than the event's base.
           ref: ${{ github.sha }}
           persist-credentials: false
+          # The later base checkout must have both commits' blobs after credentials are removed.
           fetch-depth: 2
-          sparse-checkout: |
-            /*
-            !/.repos/
-          sparse-checkout-cone-mode: false
 
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
