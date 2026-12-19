@@ -49,6 +49,8 @@ export function ThreadWorkflowGroup(props: {
   readonly subagent: OrchestrationV2Subagent;
   readonly group: SubagentWorkflowGroup;
   readonly expandMatches?: boolean;
+  readonly selectedPhase?: string | null | undefined;
+  readonly onSelectPhase?: (phase: string | null) => void;
   readonly onOpen: (threadId: ThreadId) => void;
   readonly memberDescendants?: ReadonlyMap<ThreadId, ReadonlyArray<ThreadSubagentOverviewRow>>;
   /** Renders a member's descendants, flattened parent-first, under the member's row. */
@@ -59,14 +61,19 @@ export function ThreadWorkflowGroup(props: {
   const m = useMessages();
   // Members run on the workflow's provider instance.
   const provider = useSubagentProvider(props.environmentId, props.subagent);
+  const [localSelected, setLocalSelected] = useState<string | null>(null);
+  const isControlled = props.onSelectPhase !== undefined;
+  const selection = isControlled ? props.selectedPhase : localSelected;
+  const setSelected = (next: string | null) => {
+    props.onSelectPhase?.(next);
+    if (!isControlled) setLocalSelected(next);
+  };
   const rail = workflowRail(group, m);
-  const [selection, setSelected] = useState<string | null>(
-    props.expandMatches ? (rail[0]?.key ?? null) : null,
-  );
+  // Virtualized rows keep a deliberate collapse (null) distinct from an untouched phase.
   const selected =
     props.expandMatches && selection !== null && !rail.some((item) => item.key === selection)
       ? (rail[0]?.key ?? null)
-      : selection;
+      : (selection ?? null);
   const open = rail.find((item) => item.key === selected);
   const label = group.workflow.workflowName ?? group.workflow.title;
   const { statusLabel, tone } = resolveSubagentRowPresentation(props.subagent, false, m);

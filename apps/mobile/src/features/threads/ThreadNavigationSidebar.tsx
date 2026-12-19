@@ -124,7 +124,8 @@ import { usePhoneSidebarWorkspaceTabs } from "../layout/workspace/useSystemWorks
 import { useDeviceType } from "../../native/native-layout-metrics";
 import { workspaceDockBottomClearance } from "../layout/workspace/workspace-tabs-state";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
-import { useThreadSearchHistory } from "../home/useThreadSearchHistory";
+import { RecentSearchList } from "../home/RecentSearchList";
+import { useRememberThreadSearch } from "../home/useThreadSearchHistory";
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 import { useThreadListSelection } from "./ThreadListSelectionBar";
 
@@ -178,7 +179,8 @@ export function ThreadNavigationSidebar(props: ThreadNavigationSidebarProps) {
 function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const spacesEnabled = Platform.OS === "ios";
   const gt = useGT();
-  const searchHistory = useThreadSearchHistory(props.onSearchQueryChange);
+  const rememberSearch = useRememberThreadSearch();
+  const [searchActive, setSearchActive] = useState(false);
   const rowLayout = useThreadRowLayout();
   const threadSwipes = useThreadSwipes();
   const messages = useMessages();
@@ -545,7 +547,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     if (messageId) {
       requestThreadMessageJump(scopedThreadKey(thread.environmentId, thread.id), messageId);
     }
-    searchHistory.remember(searchQuery);
+    rememberSearch(searchQuery);
     onSelectThread(thread);
     openSwipeableRef.current?.close();
   };
@@ -848,6 +850,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
       search={{
         value: props.searchQuery,
         onChangeText: props.onSearchQueryChange,
+        onActiveChange: setSearchActive,
         placeholder: gt({ context: "search field placeholder" })`Search`,
         accessibilityLabel: gt`Search threads`,
       }}
@@ -918,6 +921,19 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     </View>
   );
 
+  const recentSearchesOverlay = (
+    <RecentSearchList
+      active={searchActive && !searching}
+      onSelect={props.onSearchQueryChange}
+      surface="drawer"
+      contentInsetAdjustmentBehavior={Platform.OS === "ios" ? "automatic" : "never"}
+      contentContainerStyle={{
+        paddingTop: 6,
+        paddingBottom: Platform.OS === "ios" ? iosListPaddingBottom : androidListPaddingBottom,
+      }}
+    />
+  );
+
   if (Platform.OS === "ios") {
     return (
       <>
@@ -946,7 +962,14 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
                   placement: "integratedButton",
                   // A landscape iPhone's tabs sit at the foot of this column, over any toolbar.
                   allowToolbarIntegration: !phoneSidebarTabs,
-                  onCancelButtonPress: () => props.onSearchQueryChange(""),
+                  onFocus: () => setSearchActive(true),
+                  onBlur: () => setSearchActive(false),
+                  onCancelButtonPress: () => {
+                    rememberSearch(searchQuery);
+                    setSearchActive(false);
+                    props.onSearchQueryChange("");
+                  },
+                  onSearchButtonPress: () => rememberSearch(searchQuery),
                   onChangeText: ({ nativeEvent }) => props.onSearchQueryChange(nativeEvent.text),
                 }
               : undefined,
@@ -996,6 +1019,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
               />
             </GestureDetector>
           </SwipeableScrollGateProvider>
+          {recentSearchesOverlay}
           <View
             pointerEvents="box-none"
             style={{
@@ -1082,6 +1106,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             </GestureDetector>
           </SwipeableScrollGateProvider>
         )}
+        {recentSearchesOverlay}
       </View>
       {androidHeader}
       <ThreadUndoNotice

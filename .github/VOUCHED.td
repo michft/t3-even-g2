@@ -46,6 +46,7 @@ github:jamesx0416
 github:jappyjan
 github:jasonLaster
 github:JoeEverest
+github:joelhooks
 github:jschachter
 github:justsomelegs
 github:kridaydave
@@ -79,6 +80,7 @@ github:RakshithBhat03
 github:realAhmedRoach
 github:Rishet11
 github:ryanrhughes
+github:sabrehagen
 github:saphid
 github:scratchyone
 github:sethwebster
@@ -87,6 +89,7 @@ github:shivamhwp
 github:StiensWout
 github:SunkenInTime
 github:tarik02
+github:TheAlexLichter
 github:tris203
 github:tsouth89
 github:UtkarshUsername
