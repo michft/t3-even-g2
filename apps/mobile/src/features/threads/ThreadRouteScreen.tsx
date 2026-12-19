@@ -134,7 +134,6 @@ import {
 } from "../layout/AdaptiveWorkspaceLayout";
 import { ThreadFileNavigatorPane } from "../files/thread-file-navigator-pane";
 import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
-import type { InspectorContent } from "../layout/inspector-panes";
 import {
   reopenedThreadOutcome,
   threadDetailErrorIsCurrent,
@@ -144,6 +143,8 @@ import {
   threadUnavailableReason,
   type ThreadUnavailableReason,
 } from "./thread-route-hydration";
+import type { ThreadSurface } from "./thread-surfaces";
+import { ThreadSurfaces, WorkflowsInspector } from "./ThreadSurfaces";
 import { ThreadHeader } from "./ThreadHeader";
 import { resumeThread } from "@t3tools/client-runtime/state/resume-thread";
 import {
@@ -884,7 +885,9 @@ function ThreadRouteContent(
         ? chosenInspectorMode === "route"
           ? null
           : chosenInspectorMode
-        : chosenInspectorMode === null || chosenInspectorMode === "route"
+        : chosenInspectorMode === null ||
+            chosenInspectorMode === "route" ||
+            chosenInspectorMode === "files"
           ? "route"
           : chosenInspectorMode;
     return mode === "files" && selectedThreadCwd === null ? null : mode;
@@ -1009,6 +1012,9 @@ function ThreadRouteContent(
       route={{ params: { environmentId: environmentId!, threadId: threadId! } }}
     />
   );
+  const renderWorkflowsInspector = () => (
+    <WorkflowsInspector active={inspectorMode === "workflows"} />
+  );
   const renderAgentsInspector = () =>
     environmentId !== null && threadId !== null ? (
       <ThreadAgentsInspectorWhileVisible
@@ -1060,28 +1066,6 @@ function ThreadRouteContent(
         }}
       />
     ) : null;
-  const inspectorContent: InspectorContent | null =
-    inspectorMode === null
-      ? null
-      : {
-          active: inspectorMode,
-          resetKeys: [routeThreadIdentity, selectedThreadCwd],
-          panes: [
-            ...(inspectorMode === "preview"
-              ? [
-                  {
-                    key: "preview",
-                    render: renderPreviewInspector,
-                  },
-                ]
-              : []),
-            { key: "files", render: renderFilesInspector, prewarm: true },
-            { key: "git", render: renderGitInspector, prewarm: true },
-            { key: "agents", render: renderAgentsInspector },
-            ...(props.renderInspector ? [{ key: "route", render: props.renderInspector }] : []),
-          ],
-        };
-
   const handleOpenConnectionEditor = () => {
     void navigation.navigate("Connections");
   };
@@ -1561,10 +1545,69 @@ function ThreadRouteContent(
     selectedThreadDetail.runs.findLast((run) => run.workspacePreparation !== undefined)
       ?.workspacePreparation?.type === "worktree";
   const serverConfig = routeEnvironmentRuntime?.serverConfig ?? null;
+  const iosSurfaces = Platform.OS === "ios" && !props.inspectorPresentation;
+  const selectSurface = (mode: ThreadSurface) => {
+    if (mode === "files") return handleOpenFilesInspector();
+    if (mode === "agents") return handleOpenAgentsInspector();
+    if (mode === "git") return handleOpenGitInspector();
+    setChosenInspectorMode(mode);
+    navigation.setParams({ inspector: undefined });
+    showInspector();
+  };
+  const openSurfaces = iosSurfaces
+    ? () => {
+        if (inspectorMode === null || inspectorMode === "preview") selectSurface("surfaces");
+        else showInspector();
+      }
+    : undefined;
+  const target = { environmentId, threadId: ThreadId.make(threadId) };
+  const surface = (key: ThreadSurface, render?: () => ReactNode) => ({
+    key,
+    prewarm: key === "files" || key === "git",
+    render: () =>
+      iosSurfaces ? (
+        <ThreadSurfaces
+          active={key}
+          select={selectSurface}
+          files={selectedThreadCwd !== null && threadGitControlProps.canOpenFiles}
+          git={selectedThreadCwd !== null}
+          review={
+            gitStatus.data?.isRepo || threadGitControlProps.tracksRepositories
+              ? () => navigation.navigate("ThreadReview", target)
+              : undefined
+          }
+          terminal={threadGitControlProps.canOpenTerminal ? () => handleOpenTerminal() : undefined}
+          device={
+            serverConfig?.settings.enableDeviceSupport
+              ? () => navigation.navigate("ThreadDevicePreview", target)
+              : undefined
+          }
+          browser={
+            serverConfig?.environment.capabilities.serverBrowser
+              ? () => navigation.navigate("ThreadBrowserPreview", target)
+              : undefined
+          }
+          pullRequests={
+            selectedThread.pullRequests?.length
+              ? () => navigation.navigate("ThreadPullRequests", target)
+              : undefined
+          }
+          sideChats={
+            canShowSideChats
+              ? () => setActivity({ thread: routeThreadIdentity, kind: "side-chats" })
+              : undefined
+          }
+        >
+          {render?.()}
+        </ThreadSurfaces>
+      ) : (
+        render?.()
+      ),
+  });
   return (
     <>
       {inspectorHeader}
-      {!props.inspectorPresentation && inspectorContent ? (
+      {!props.inspectorPresentation && inspectorMode !== null ? (
         <Inspector
           // A route's own inspector (files) opens once per thread; going back keeps the user's choice.
           revealKey={
@@ -1572,7 +1615,23 @@ function ThreadRouteContent(
               ? (routeThreadIdentity ?? undefined)
               : undefined
           }
-          content={inspectorContent}
+          content={{
+            active: inspectorMode,
+            resetKeys: [routeThreadIdentity, selectedThreadCwd],
+            panes: [
+              ...(inspectorMode === "preview"
+                ? [{ key: "preview", render: renderPreviewInspector }]
+                : []),
+              props.renderInspector
+                ? { ...surface("files", props.renderInspector), key: "route", prewarm: false }
+                : surface("files", renderFilesInspector),
+              surface("git", renderGitInspector),
+              surface("agents", renderAgentsInspector),
+              ...(iosSurfaces
+                ? [surface("surfaces"), surface("workflows", renderWorkflowsInspector)]
+                : []),
+            ],
+          }}
         />
       ) : null}
       <GitActionProgressOverlay
@@ -1596,6 +1655,7 @@ function ThreadRouteContent(
               hasThreadCwd={selectedThreadCwd !== null}
               cwd={requiresWorktreePath ? selectedThreadWorktreePath : selectedThreadCwd}
               inspectorMode={inspectorMode}
+              onOpenSurfaces={openSurfaces}
               onOpenFilesInspector={handleOpenFilesInspector}
               onReturnToThread={props.onReturnToThread}
             />
@@ -1608,6 +1668,7 @@ function ThreadRouteContent(
         sideChats={activity?.kind === "side-chats" ? sideChats : pendingSideChats}
         onCloseSideChats={activity?.kind === "side-chats" ? hideActivity : undefined}
         onCloseBackground={activity?.kind === "background" ? hideActivity : undefined}
+        onOpenSurfaces={openSurfaces}
         onOpenAgentsInspector={props.inspectorPresentation ? undefined : handleOpenAgentsInspector}
         contentPresentation={contentPresentation}
         syncing={syncingMessages}

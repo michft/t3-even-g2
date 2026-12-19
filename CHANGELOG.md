@@ -5,6 +5,10 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 
 ## Unreleased
 
+### Added
+
+- Open subagents, workflows and project tools in a right-hand panel on iPad or swipe left from the right edge of a thread on iPhone. Filter the agent tree by activity or requests, and review workflow questions individually before confirming an answer.
+
 ### Changed
 
 - Integrate T3 Nightly `v0.1.12-nightly.20261120.5009`, preserving G2/R1,

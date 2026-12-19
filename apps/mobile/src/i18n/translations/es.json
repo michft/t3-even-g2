@@ -14395,5 +14395,20 @@
   "2a2fa6943d984b86": "Solid",
   "355e9b7d4df7a04a": "Left tint",
   "0de97e61c7c7b775": "Right tint",
-  "4374d4134e14f58d": "Left tint follows the server color. Right tint follows the repository color."
+  "4374d4134e14f58d": "Left tint follows the server color. Right tint follows the repository color.",
+  "b43641ed4dc3539a": "Flujos de trabajo",
+  "59f45701bd4bee23": "Git y cambios",
+  "1764defd1d3b1deb": "Dispositivo",
+  "4aade0e144617518": "Navegador",
+  "4b9c93233892cbf2": ["Confirmar ", ["choice"]],
+  "dd35696b82659cbb": "Volver a las preguntas",
+  "e2b5e0260c8382b1": "Esta pregunta ya no está disponible.",
+  "2e84009bcaaa4f0d": "Buscar preguntas o etiquetas",
+  "be4213d912871fbf": "No hay preguntas coincidentes.",
+  "cc61c0e08d01bcfe": "Todos",
+  "4b4347a583a51a97": "Requiere atención",
+  "13de75e54231d1f7": "Activos",
+  "47b107f409ed055d": "No hay agentes coincidentes",
+  "020bb355b57545fd": "Cerrar panel",
+  "b89d7e6572690055": "Abrir un panel"
 }

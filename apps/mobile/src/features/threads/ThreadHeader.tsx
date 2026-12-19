@@ -55,6 +55,7 @@ export function ThreadHeader(props: {
   readonly hasThreadCwd: boolean;
   readonly cwd: string | null;
   readonly inspectorMode: ThreadInspectorMode | null;
+  readonly onOpenSurfaces?: () => void;
   readonly onOpenFilesInspector: () => void;
 }) {
   const gt = useGT();
@@ -121,7 +122,9 @@ export function ThreadHeader(props: {
   }
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
-  const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
+  const filesVisible =
+    (props.inspectorMode === "files" || props.inspectorMode === "route") &&
+    panes.auxiliaryPaneVisible;
   const actions: AppBarAction[] = [];
   if (props.hasThreadCwd) {
     actions.push({
@@ -184,6 +187,16 @@ export function ThreadHeader(props: {
     ],
   };
 
+  const surfaceActions: AppBarAction[] = props.onOpenSurfaces
+    ? [
+        {
+          accessibilityLabel: panes.auxiliaryPaneVisible ? gt`Close surface` : gt`Open a surface`,
+          icon: "sidebar.right",
+          selected: panes.auxiliaryPaneVisible,
+          onPress: panes.auxiliaryPaneVisible ? toggleAuxiliaryPane : props.onOpenSurfaces,
+        },
+      ]
+    : [];
   const bar = (
     <AppBar
       title={props.title}
@@ -200,7 +213,7 @@ export function ThreadHeader(props: {
             }
           : undefined
       }
-      actions={compactPhone ? [] : actions}
+      actions={compactPhone ? surfaceActions : [...actions, ...surfaceActions]}
       menus={compactPhone ? [phoneToolsMenu] : menus}
       hideBottomBorder
     />

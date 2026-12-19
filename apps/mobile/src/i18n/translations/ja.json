@@ -13631,5 +13631,20 @@
   "2a2fa6943d984b86": "Solid",
   "355e9b7d4df7a04a": "Left tint",
   "0de97e61c7c7b775": "Right tint",
-  "4374d4134e14f58d": "Left tint follows the server color. Right tint follows the repository color."
+  "4374d4134e14f58d": "Left tint follows the server color. Right tint follows the repository color.",
+  "b43641ed4dc3539a": "ワークフロー",
+  "59f45701bd4bee23": "Git と変更",
+  "1764defd1d3b1deb": "デバイス",
+  "4aade0e144617518": "ブラウザ",
+  "4b9c93233892cbf2": [["choice"], "を確定"],
+  "dd35696b82659cbb": "質問に戻る",
+  "e2b5e0260c8382b1": "この質問はもう利用できません。",
+  "2e84009bcaaa4f0d": "質問やタグを検索",
+  "be4213d912871fbf": "一致する質問はありません。",
+  "cc61c0e08d01bcfe": "すべて",
+  "4b4347a583a51a97": "要対応",
+  "13de75e54231d1f7": "実行中",
+  "47b107f409ed055d": "一致するエージェントはありません",
+  "020bb355b57545fd": "パネルを閉じる",
+  "b89d7e6572690055": "パネルを開く"
 }

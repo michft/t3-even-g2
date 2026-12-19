@@ -3,6 +3,8 @@
 > [!NOTE]
 > To install the released app from the App Store or Google Play, see [Mobile app](../../docs/user/install.md#mobile-app). This guide covers building it from source.
 
+On iPhone and iPad, [open a surface from a thread](../../docs/user/thread-sidebar.md#open-a-surface-on-iphone-or-ipad) to see subagents, workflow questions and project tools.
+
 ## Quickstart
 
 > [!NOTE]
