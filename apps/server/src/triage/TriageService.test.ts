@@ -7,6 +7,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
 import { ChildProcessSpawner } from "effect/process";
 
@@ -16,6 +17,7 @@ import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as TriageService from "./TriageService.ts";
 import { pickSourceRef } from "./TriageService.ts";
+import { triageSourceCacheDir } from "./triageSession.ts";
 
 const MAIN = "a1dc856ee61278d0199c36d4bcdef5fdea4d21fe\trefs/heads/main";
 
@@ -125,7 +127,7 @@ it.effect("removes clean clones of earlier builds from the source cache", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const config = yield* ServerConfig.ServerConfig;
-    const source = `${config.baseDir}/source`;
+    const source = triageSourceCacheDir(config.baseDir, yield* Path.Path);
     yield* fs.makeDirectory(`${source}/${RELEASE_COMMIT}/.git`, { recursive: true });
     yield* fs.makeDirectory(`${source}/24a5119/.git`, { recursive: true });
     const { triage } = yield* makeTriage();
@@ -141,7 +143,7 @@ it.effect("opens triage without waiting to check or remove clones of earlier bui
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const config = yield* ServerConfig.ServerConfig;
-    const source = `${config.baseDir}/source`;
+    const source = triageSourceCacheDir(config.baseDir, yield* Path.Path);
     yield* fs.makeDirectory(`${source}/${RELEASE_COMMIT}/.git`, { recursive: true });
     yield* fs.makeDirectory(`${source}/24a5119/.git`, { recursive: true });
     // Held until triage opens: on large clones this check takes seconds.
@@ -169,7 +171,7 @@ it.effect("keeps a clone a later session reused while the prune was checking it"
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const config = yield* ServerConfig.ServerConfig;
-    const source = `${config.baseDir}/source`;
+    const source = triageSourceCacheDir(config.baseDir, yield* Path.Path);
     const [first, second] = ["1111111", "2222222"];
     yield* fs.makeDirectory(`${source}/${first}/.git`, { recursive: true });
     yield* fs.makeDirectory(`${source}/${second}/.git`, { recursive: true });
@@ -202,7 +204,7 @@ it.effect("keeps clones of earlier builds that hold local work", () =>
     const fs = yield* FileSystem.FileSystem;
     const config = yield* ServerConfig.ServerConfig;
     const git = yield* GitVcsDriver.GitVcsDriver;
-    const source = `${config.baseDir}/source`;
+    const source = triageSourceCacheDir(config.baseDir, yield* Path.Path);
     const run = (cwd: string, ...args: string[]) =>
       git
         .execute({
