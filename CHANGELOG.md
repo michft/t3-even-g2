@@ -11,6 +11,10 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 
 ### Changed
 
+- Integrate T3 Nightly `v0.1.18-nightly.20261219.6491`. Keep the iOS surface picker,
+  agent filters, Spaces and G2 dictation with the updated timeline, sidebar
+  search and virtualized agent list. Questions still accept plain chat replies.
+
 - Integrate T3 Nightly `v0.1.12-nightly.20261120.5009`, preserving G2/R1,
   bottom Spaces, phone navigation, appearance, ordinary-composer question replies,
   existing iOS identity and GitHub-hosted runners. Adapt fork preferences,

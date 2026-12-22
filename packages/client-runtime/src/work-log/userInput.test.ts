@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
+import { getQuestionAnswerText } from "@t3tools/shared/questionAnswers";
+
 import {
   formatUserInputQuestions,
   resolveUserInputTextAnswer,
   getQuestionAnswerHistory,
-  getQuestionAnswerText,
-} from "./userInput.ts";
+} from "./userInput.js";
 
 const question = {
   id: "runtime",
