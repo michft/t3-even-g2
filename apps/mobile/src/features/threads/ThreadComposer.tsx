@@ -502,8 +502,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const mayStorePastedSecret = useAtomValue(
     serverEnvironment.storePastedSecret.permissionAtom(props.environmentId),
   );
+  // Secret tools edit the prompt store directly. Question text lives in the separate answer draft.
   const canAddSecret =
-    props.supportsAnswerAttachments !== false &&
+    !props.answeringQuestion &&
     props.canOperateThread &&
     mayStorePastedSecret &&
     supportsPastedSecretFiles;
@@ -512,7 +513,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     threadId: props.selectedThread.id,
     draftKey: composerDraftKey,
     canStore: canAddSecret,
-    canFill: props.canOperateThread,
+    canFill: !props.answeringQuestion && props.canOperateThread,
   });
   const [addingSecret, setAddingSecret] = useState<{
     readonly target: ComposerDraftInsertion;
