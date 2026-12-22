@@ -1,3 +1,4 @@
+import { askedAgo } from "@t3tools/client-runtime/relative-time";
 import {
   readWorkflowQuestion,
   type WorkflowBeat,
@@ -78,12 +79,7 @@ export function QuestionCard(props: {
             {gt({ context: "workflow run status: it waits on a person" })`Needs you`}
           </Text>
           <Text className="text-xs text-foreground-muted">
-            <T>
-              asked{" "}
-              <Var>
-                <RelativeTime timestamp={question.askedAt} />
-              </Var>
-            </T>
+            <RelativeTime timestamp={question.askedAt} sentence={askedAgo} />
           </Text>
         </View>
       )}
