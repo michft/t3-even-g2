@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { workflowStartedAgo } from "@t3tools/client-runtime/relative-time";
 import {
   allWorkflowRunNodes,
   groupWorkflowRuns,
@@ -12,7 +13,7 @@ import {
 } from "@t3tools/client-runtime/workflows";
 import { EnvironmentId, type WorkflowQuestion } from "@t3tools/contracts";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { T, Var, useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -200,12 +201,7 @@ function RunBody(props: { readonly environmentId: EnvironmentId; readonly node: 
         <View className="flex-row items-center gap-2">
           <WorkflowChip name={run.workflow} />
           <Text className="text-xs text-foreground-muted">
-            <T>
-              <Var>{run.workflow}</Var> · started{" "}
-              <Var>
-                <RelativeTime timestamp={run.startedAt} />
-              </Var>
-            </T>
+            <RelativeTime timestamp={run.startedAt} sentence={workflowStartedAgo(run.workflow)} />
           </Text>
         </View>
         {run.subject === undefined ? null : (
