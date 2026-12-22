@@ -34,6 +34,10 @@ vi.mock("../layout/account-presentation", () => ({ openAccount: () => {} }));
 vi.mock("../layout/adaptive-workspace-context", () => ({
   useAdaptiveWorkspaceLayout: () => ({ layout: { usesSplitView: false } }),
 }));
+vi.mock("../../state/presentation", async () => {
+  const { Atom } = await import("effect/reactivity");
+  return { mcpFailuresByEnvironmentAtom: Atom.make([]) };
+});
 vi.mock("../../state/use-remote-environment-registry", () => ({
   useSavedRemoteConnections: () => ({ savedConnectionsById: {} }),
 }));
