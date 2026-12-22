@@ -160,10 +160,6 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 
 ### Changed
 
-- Integrate T3 Nightly `v0.1.18-nightly.20261222.6600`. Keep thread origin colors,
-  plain chat replies and workflow confirmation with the updated sidebar,
-  composer and mobile navigation.
-
 - Run installed-native connection checks on iPhone and iPad simulators with the
   same private read-only test configuration used for physical iOS deployments.
 
