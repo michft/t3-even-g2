@@ -1,0 +1,62 @@
+name: Fork CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-ci-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && !github.event.changes.base && github.run_id || 'tests' }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check
+    if: >-
+      (github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'sync-nightly-')) &&
+      (github.event.action != 'edited' || github.event.changes.base)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      native: ${{ steps.g2.outputs.native }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Detect changes to the native G2 module
+        id: g2
+        run: |
+          paths=$(git diff --name-only --no-renames HEAD^1 HEAD -- apps/mobile/modules/t3-even-g2/)
+          if [[ -n "$paths" ]]; then echo "native=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Reject repository-owned PR assets
+        run: test -z "$(git ls-files .github/pr-assets)"
+      - uses: ./.github/actions/setup-ci-deps
+      - name: Install Chromium for browser tests
+        run: node apps/web/node_modules/playwright/cli.js install --only-shell chromium
+      # GitHub checks out the proposed merge. Its first parent is the exact PR base.
+      - name: Check changes, dependents and fork interactions
+        run: vp run check:changed HEAD^1 --concurrency 1
+
+  g2:
+    name: G2 native
+    needs: check
+    if: needs.check.outputs.native == 'true'
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/modules/t3-even-g2
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Exercise the protocol and simulated Bluetooth driver
+        working-directory: apps/mobile
+        run: |
+          node --run test:g2-native
+          node --run test:g2-connection

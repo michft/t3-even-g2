@@ -4,8 +4,8 @@
 // affected packages and their dependents, the test files beside the changed files, and
 // the cross-file checks those miss (agent context budget, React Compiler
 // coverage of the changed client files).
-// A dependency change also gets the unused-patch install check below. CI still
-// runs the full test suites and the jobs listed in the summary.
+// A dependency change also gets the unused-patch install check below. The manual
+// CI workflow runs the full suites and the jobs listed in the summary.
 //
 //   vp run check:changed                  compare against the closest merge base with any remote main
 //   vp run check:changed <ref>            compare against the merge base with <ref>
@@ -42,6 +42,7 @@ import { Argument, Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { decide, readWorkspace } from "../.github/scripts/ci-changes.cjs";
+import { forkInteractionTests } from "./fork-tests.ts";
 import { vitePlusCommand } from "./check-changed-command.ts";
 
 const GiB = 1024 ** 3;
@@ -516,8 +517,11 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   // Changed test files, and the test files beside a changed source file
   // (foo.ts -> foo.test.ts, foo.browser.test.tsx). Vitest's import-graph
   // `related` reaches most of a package: one leaf server file pulled in 252 of
-  // 406 server test files and took 7 minutes. CI runs the rest.
-  const tests = new Set(code.filter((file) => TEST.test(file)));
+  // 406 server test files and took 7 minutes. Manual CI runs the rest.
+  const tests = new Set([
+    ...code.filter((file) => TEST.test(file)),
+    ...forkInteractionTests(files),
+  ]);
   const listings = new Map<string, ReadonlyArray<string>>();
   const presentCode = new Set(code);
   const deletedSources = files.filter(
@@ -757,7 +761,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     "mobile native lint": outputs.mobile_native,
     "release smoke": outputs.release_smoke,
   }).flatMap(([job, runs]) => (runs ? [job] : []));
-  if (ciOnly.length > 0) summary.push(`  CI also runs: ${ciOnly.join(", ")}`);
+  if (ciOnly.length > 0) summary.push(`  Optional full CI also runs: ${ciOnly.join(", ")}`);
   if (!runPatchCheck) summary.push("  unused patch check skipped: no dependency files changed");
   if (!runKnip) summary.push("  knip skipped: no code or manifest changed");
   yield* Console.log(`\n${summary.join("\n")}`);

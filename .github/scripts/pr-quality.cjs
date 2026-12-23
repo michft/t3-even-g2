@@ -81,6 +81,13 @@ function evaluateQuality({
   for (const field of ["author_agent", "validation", "design", "regression"]) {
     requireText(evidence[field], field);
   }
+  if (
+    /^sync-nightly-/i.test(pull.head.ref) &&
+    pull.head.repo?.full_name === pull.base?.repo?.full_name &&
+    !/\bvp run check:upstream [a-f0-9]{7,40} [a-f0-9]{7,40}\b/i.test(evidence.validation)
+  ) {
+    throw new Error("Record vp run check:upstream with the fork base and Nightly commit SHAs.");
+  }
   assessDocumentation(evidence.readme, "README", files, (path) => /(^|\/)README\.md$/.test(path));
   assessDocumentation(evidence.changelog, "Changelog", files, (path) => path === "CHANGELOG.md");
 
