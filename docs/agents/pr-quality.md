@@ -1,9 +1,48 @@
 # PR quality and human acceptance
 
-Every fork PR needs documentation relevance decisions, passing CI, an independent
-agent review, and an assessment of design and regression scope. This applies to
-Nightly integrations and documentation changes too. Update README and changelog
+Every fork PR needs documentation relevance decisions, passing applicable
+checks, independent agent review and an assessment of design and regression scope.
+This applies to Nightly integrations and documentation changes too. Update README and changelog
 when relevant; do not make meaningless edits merely to satisfy a checkbox.
+
+## Fork and Nightly checks
+
+**Fork work.** Use a normal feature or fix bookmark, including for features
+built on a Nightly branch. Run `vp run check:changed <base>` before pushing.
+Use the intended PR base, usually `origin/main`. [Fork CI](../../.github/workflows/fork.yml)
+runs the same checks against the first parent of GitHub's proposed merge.
+It checks affected packages and dependents, runs edited and adjacent tests,
+and adds cross-package cases for G2 and thread history, Spaces and row
+colors, composer answers, and settings. For example, editing the G2 bridge
+also exercises the shared thread feed. Edits under the native G2 module
+also require the separate `G2 native` macOS job to pass protocol and
+simulated Bluetooth checks. The full CI matrix is manual only.
+Merging into main does not repeat it.
+
+**Published T3 Nightly.** Reserve same-repository `sync-nightly-<build>`
+bookmarks for imports and their compatibility fixes. Keep feature work separate.
+The GitHub test, context budget and mobile fingerprint jobs skip these PRs.
+PR metadata checks and independent review still apply. A similarly named
+branch from another repository gets normal fork tests.
+
+1. Record the fork commit immediately before integration and the incoming
+   published tag's commit. Preserve both in history. Commit resolutions and
+   leave a clean working copy at the integrated head.
+2. Run the local check with those two SHAs. For example, for 6600 to 6640
+   the command is `vp run check:upstream 7691a7ac dae274ea`. Use the actual
+   parent revisions for each import.
+3. Inspect the printed paths. The command selects files edited on both sides
+   since their merge base, plus resolutions that differ from both parents.
+   It runs adjacent TypeScript unit tests and the relevant fork interactions.
+   It skips browser and integration suites. Review uncovered areas explicitly.
+   An empty selection proves no behavior. Native build, deployment and
+   hardware requirements still apply when relevant.
+4. Record the command with both commit SHAs, result and gaps in the
+   `pr-quality` block's `validation` field. PR quality verifies the command
+   is recorded. The independent reviewer checks the result against the head.
+
+When importing workflows, preserve these triggers and check for new
+automatic test jobs. Keep GitHub-hosted runner labels on active jobs.
 
 ## Responsibilities
 
@@ -22,9 +61,9 @@ does not count; the automatic Nightly skip remains unchanged.
 
 The human sets acceptance criteria, judges tradeoffs and remaining gaps, checks
 the review evidence, and authorizes merging; requesting a change authorizes its
-PR. CI verifies evidence and test results; it cannot prove that an agent
-actually ran independently or that its judgement is correct. A repository
-collaborator attests that review took place. The collaborator may operate both
+PR. CI checks the evidence format. It cannot prove local execution or
+independent judgement. A repository collaborator attests that review took
+place. The collaborator may operate both
 agents through one GitHub account.
 
 For example, a G2 input change must distinguish R1, left-arm, and right-arm
@@ -122,8 +161,8 @@ the PR head, rechecking on pushes, description edits, and comment changes. It
 fails for missing or invalid evidence, stale or failed review, missing required
 documents, and unverified claimed documentation edits. Open PRs must have unique
 head commits because GitHub statuses are shared per commit. API failures fail closed.
-The existing CI aggregate `Check` continues to require tests and other CI jobs
-to pass; local command prose is not a substitute for that result.
+The Fork CI job `Check` must pass on fork work. On Nightly imports this
+job is skipped. A skipped job gives no evidence of local test success.
 
 After this workflow lands on `main`, a repository administrator must create or
 update a `main`-only ruleset requiring `Check` and `PR quality`, selecting

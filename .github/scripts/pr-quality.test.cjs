@@ -57,6 +57,22 @@ test("accepts changed README plus independently reviewed changelog exemption", (
   assert.match(evaluateQuality(fixture()), /verified \(maintainer\)/);
 });
 
+test("reserves local-only testing for documented internal Nightly imports", () => {
+  const nightly = (validation) => {
+    const data = fixture({ ...manifest(), validation });
+    data.pull.base = { repo: { full_name: "owner/fork" } };
+    data.pull.head.repo = data.pull.base.repo;
+    data.pull.head.ref = "sync-nightly-6640";
+    return data;
+  };
+  const missing = nightly("Ran other checks.");
+  assert.throws(() => evaluateQuality(missing), /check:upstream/);
+  missing.pull.head.repo = { full_name: "another/fork" };
+  assert.match(evaluateQuality(missing), /verified/);
+  const complete = nightly("vp run check:upstream 7691a7ac dae274ea passed.");
+  assert.match(evaluateQuality(complete), /verified/);
+});
+
 test("requires actual matching documentation changes for updated decisions", () => {
   const data = fixture();
   for (const files of [
