@@ -5,6 +5,10 @@
 
 On iPhone and iPad, [open a surface from a thread](../../docs/user/thread-sidebar.md#open-a-surface-on-iphone-or-ipad) to see subagents, workflow questions and project tools.
 
+Use **Settings → General** to
+[configure thread sections](../../docs/user/thread-sidebar.md#thread-sections-on-mobile)
+on this device.
+
 ## Quickstart
 
 > [!NOTE]

@@ -7,6 +7,9 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 
 ### Added
 
+- Configure Working, Snoozed and Settled in **Settings → General** on mobile
+  and iPad. Choose which sections to expand and whether to show empty headings.
+
 - Open subagents, workflows and project tools in a right-hand panel on iPad or swipe left from the right edge of a thread on iPhone. Filter the agent tree by activity or requests, and review workflow questions individually before confirming an answer.
 
 ### Changed
