@@ -57,20 +57,30 @@ test("accepts changed README plus independently reviewed changelog exemption", (
   assert.match(evaluateQuality(fixture()), /verified \(maintainer\)/);
 });
 
-test("reserves local-only testing for documented internal Nightly imports", () => {
-  const nightly = (validation) => {
-    const data = fixture({ ...manifest(), validation });
-    data.pull.base = { repo: { full_name: "owner/fork" } };
-    data.pull.head.repo = data.pull.base.repo;
-    data.pull.head.ref = "sync-nightly-6640";
-    return data;
-  };
-  const missing = nightly("Ran other checks.");
-  assert.throws(() => evaluateQuality(missing), /check:upstream/);
-  missing.pull.head.repo = { full_name: "another/fork" };
-  assert.match(evaluateQuality(missing), /verified/);
-  const complete = nightly("vp run check:upstream 7691a7ac dae274ea passed.");
-  assert.match(evaluateQuality(complete), /verified/);
+test("only same-repository Nightly imports skip evidence and changed-file reads", async () => {
+  const repo = { full_name: "michft/t3-even-g2" };
+  const run = apiFixture({ incompleteFiles: true, readFailure: true });
+  run.data.pull.head = { sha, repo, ref: "sync-nightly-6701" };
+  run.data.pull.changed_files = 5119;
+  run.data.pull.body = null;
+  run.data.comments = [];
+  await runQualityGate(run.args);
+  assert.deepEqual(run.pages, [run.args.github.rest.pulls.list]);
+  assert.deepEqual(run.reads, []);
+  assert.equal(run.statuses.at(-1).state, "success");
+  assert.match(run.statuses.at(-1).description, /skipped.*Nightly/i);
+
+  for (const head of [
+    { sha, repo: { full_name: "external/t3-even-g2" }, ref: "sync-nightly-6701" },
+    { sha, repo: null, ref: "sync-nightly-6701" },
+    { sha, repo, ref: "sync-nightly-6701-feature" },
+  ]) {
+    const other = apiFixture({ incompleteFiles: true });
+    other.data.pull.head = head;
+    await runQualityGate(other.args);
+    assert.equal(other.statuses.at(-1).state, "failure");
+    assert.match(other.failures[0], /Incomplete changed-file list/);
+  }
 });
 
 test("requires actual matching documentation changes for updated decisions", () => {
@@ -187,11 +197,13 @@ function apiFixture(options = {}) {
   const statuses = [];
   const failures = [];
   const reads = [];
+  const pages = [];
   let pullReads = 0;
   return {
     statuses,
     failures,
     reads,
+    pages,
     data,
     args: {
       pullNumber: 24,
@@ -239,6 +251,7 @@ function apiFixture(options = {}) {
           },
         },
         async paginate(endpoint) {
+          pages.push(endpoint);
           if (endpoint === this.rest.repos.listCommitStatusesForRef) return options.history ?? [];
           if (endpoint === this.rest.pulls.listFiles)
             return options.incompleteFiles ? [] : data.files;
@@ -343,6 +356,10 @@ test("a successful PR cannot lend its status to a different open PR with the sam
   await runQualityGate(run.args);
   assert.equal(run.statuses.at(-1).state, "failure");
   assert.match(run.failures[0], /share this head SHA/);
+  run.data.pull.head = { sha, ref: "sync-nightly-6701", repo: { full_name: "michft/t3-even-g2" } };
+  await runQualityGate(run.args);
+  assert.equal(run.statuses.at(-1).state, "failure");
+  assert.match(run.failures.at(-1), /share this head SHA/);
   const unique = apiFixture({
     openPulls: [
       { number: 24, head: { sha } },
