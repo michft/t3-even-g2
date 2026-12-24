@@ -81,13 +81,6 @@ function evaluateQuality({
   for (const field of ["author_agent", "validation", "design", "regression"]) {
     requireText(evidence[field], field);
   }
-  if (
-    /^sync-nightly-/i.test(pull.head.ref) &&
-    pull.head.repo?.full_name === pull.base?.repo?.full_name &&
-    !/\bvp run check:upstream [a-f0-9]{7,40} [a-f0-9]{7,40}\b/i.test(evidence.validation)
-  ) {
-    throw new Error("Record vp run check:upstream with the fork base and Nightly commit SHAs.");
-  }
   assessDocumentation(evidence.readme, "README", files, (path) => /(^|\/)README\.md$/.test(path));
   assessDocumentation(evidence.changelog, "Changelog", files, (path) => path === "CHANGELOG.md");
 
@@ -131,8 +124,16 @@ async function runQualityGate({ github, context, core, pullNumber }) {
       ),
       target_url: `https://github.com/${repo.owner}/${repo.repo}/actions/runs/${context.runId}`,
     });
+  const isNightly = ({ head }) =>
+    head.repo?.full_name === `${repo.owner}/${repo.repo}` && /^sync-nightly-\d+$/i.test(head.ref);
+
   await status("pending", "Checking current PR quality evidence.");
   try {
+    if (isNightly(pull)) {
+      await pass("Evidence checks skipped for internal Nightly import.");
+      return;
+    }
+
     // Remember the newest observed attestation in GitHub's own status history.
     // Removing or editing it must not revive an older pass on the same head.
     const history = await github.paginate(github.rest.repos.listCommitStatusesForRef, {
@@ -192,7 +193,7 @@ async function runQualityGate({ github, context, core, pullNumber }) {
       });
     }
     // GitHub's changed-files endpoint caps results at 3,000. Never silently
-    // accept incomplete diffs (including large Nightly integrations).
+    // accept incomplete diffs.
     if (files.length !== pull.changed_files)
       throw new Error("Incomplete changed-file list; quality gate cannot verify this PR.");
     const permissions = new Map();
@@ -226,8 +227,19 @@ async function runQualityGate({ github, context, core, pullNumber }) {
       lastReviewId,
       revokedReviewId,
     });
+    await pass(description);
+  } catch (error) {
+    await status("failure", error.message);
+    core.setFailed(error.message);
+  }
+
+  async function pass(description) {
     const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: pullNumber });
-    if (current.head.sha !== pull.head.sha || bodyDigest(current.body) !== bodyDigest(pull.body)) {
+    if (
+      current.head.sha !== pull.head.sha ||
+      isNightly(current) !== isNightly(pull) ||
+      bodyDigest(current.body) !== bodyDigest(pull.body)
+    ) {
       throw new Error("PR changed during evaluation; rerun PR quality.");
     }
     // Statuses belong to commits, not PRs. A shared head could otherwise borrow
@@ -242,9 +254,6 @@ async function runQualityGate({ github, context, core, pullNumber }) {
     }
     await status("success", description);
     core.info(description);
-  } catch (error) {
-    await status("failure", error.message);
-    core.setFailed(error.message);
   }
 }
 

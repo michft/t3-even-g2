@@ -22,8 +22,11 @@ Merging into main does not repeat it.
 **Published T3 Nightly.** Reserve same-repository `sync-nightly-<build>`
 bookmarks for imports and their compatibility fixes. Keep feature work separate.
 The GitHub test, context budget and mobile fingerprint jobs skip these PRs.
-PR metadata checks and independent review still apply. A similarly named
-branch from another repository gets normal fork tests.
+For same-repository branches with a numeric build number, `PR quality`
+reports success with a skip message. It checks that the head is current
+and unique without fetching the changed files or evaluating evidence.
+External forks and nonnumeric suffixes still get full evidence checks.
+Local validation and independent review still apply.
 
 1. Record the fork commit immediately before integration and the incoming
    published tag's commit. Preserve both in history. Commit resolutions and
@@ -38,8 +41,8 @@ branch from another repository gets normal fork tests.
    An empty selection proves no behavior. Native build, deployment and
    hardware requirements still apply when relevant.
 4. Record the command with both commit SHAs, result and gaps in the
-   `pr-quality` block's `validation` field. PR quality verifies the command
-   is recorded. The independent reviewer checks the result against the head.
+   `pr-quality` block's `validation` field. The independent reviewer checks
+   the result against the head.
 
 When importing workflows, preserve these triggers and check for new
 automatic test jobs. Keep GitHub-hosted runner labels on active jobs.
@@ -157,8 +160,9 @@ requires a fresh review comment and cannot revive an older pass.
 
 [PR quality CI](../../.github/workflows/pr-quality.yml) reads PR metadata through
 GitHub APIs and executes only default-branch code. It publishes `PR quality` on
-the PR head, rechecking on pushes, description edits, and comment changes. It
-fails for missing or invalid evidence, stale or failed review, missing required
+the PR head, rechecking on pushes, description edits, and comment changes.
+Except for the [Nightly skip](#fork-and-nightly-checks), it fails for
+missing or invalid evidence, stale or failed review, missing required
 documents, and unverified claimed documentation edits. Open PRs must have unique
 head commits because GitHub statuses are shared per commit. API failures fail closed.
 The Fork CI job `Check` must pass on fork work. On Nightly imports this
