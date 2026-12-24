@@ -1,7 +1,7 @@
 import { act, createElement, memo } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import type { MessageId } from "@t3tools/contracts";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
 
 import type { EvenG2TranscriptEvent } from "./evenG2Native";
 import { subscribeEvenG2Dictation, useEvenG2ThreadBridge } from "./useEvenG2ThreadBridge";

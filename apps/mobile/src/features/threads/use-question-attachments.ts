@@ -5,7 +5,8 @@ import {
   pickComposerMedia,
   type ComposerMediaSource,
 } from "../../lib/composerImages";
-import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS, type UserInputQuestion } from "@t3tools/contracts";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
+import { type UserInputQuestion } from "@t3tools/contracts/providerRuntime";
 import { useAtomValue } from "@effect/atom-react";
 import { Alert } from "react-native";
 import { useEffect, useLayoutEffect, useRef } from "react";

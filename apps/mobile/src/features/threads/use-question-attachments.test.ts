@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { Alert } from "react-native";
-import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS, type UserInputQuestion } from "@t3tools/contracts";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
+import { type UserInputQuestion } from "@t3tools/contracts/providerRuntime";
 import type {
   DraftComposerAttachment,
   DraftComposerImageAttachment,

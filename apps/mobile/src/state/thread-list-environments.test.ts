@@ -1,12 +1,9 @@
-import {
-  EnvironmentId,
-  ProviderInstanceId,
-  ProviderDriverKind,
-  type ServerConfig,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type ServerConfig, type ServerProvider } from "@t3tools/contracts/server";
 import { describe, expect, it } from "@effect/vitest";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { createThreadListEnvironmentsAtom } from "./thread-list-environments";
 
 const ID = EnvironmentId.make("one");

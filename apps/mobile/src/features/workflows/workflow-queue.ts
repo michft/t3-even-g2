@@ -4,7 +4,8 @@ import {
   workflowQuestionKinds,
   workflowRunAsksKind,
 } from "@t3tools/client-runtime/workflows";
-import type { EnvironmentId, WorkflowQuestion, WorkflowRunsSnapshot } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { WorkflowQuestion, WorkflowRunsSnapshot } from "@t3tools/contracts/workflow";
 
 /** Keep the selection and answer scoped to one occurrence of a step on one host. */
 function questionKey(environmentId: EnvironmentId, question: WorkflowQuestion) {

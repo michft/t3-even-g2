@@ -1,7 +1,8 @@
 import { useMessages } from "gt-react-native";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useAtomValue } from "@effect/atom-react";
-import { Atom, AsyncResult } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useCallback, useMemo } from "react";
 import { repositoryHighlightMenuActions } from "../../lib/repositoryHighlight";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";

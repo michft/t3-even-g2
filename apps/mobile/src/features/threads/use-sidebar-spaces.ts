@@ -6,7 +6,7 @@ import type {
 } from "@t3tools/client-runtime/state/shell";
 import { getThreadSortTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import { EMPTY_SIDEBAR_SPACES_STATE } from "@t3tools/client-runtime/state/sidebar-spaces";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Crypto from "expo-crypto";
 import { useEffect, useRef } from "react";
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { EnvironmentId, ProjectId, type RepositoryIdentity } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type RepositoryIdentity } from "@t3tools/contracts/environment";
 import { scopedProjectKey } from "./scopedEntities";
 import {
   repositoryHighlightKey,

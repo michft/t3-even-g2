@@ -1,4 +1,5 @@
-import type { EnvironmentTheme, ServerSettings } from "@t3tools/contracts";
+import type { EnvironmentTheme } from "@t3tools/contracts/server";
+import type { ServerSettings } from "@t3tools/contracts/settings";
 import {
   BUILT_IN_THEMES,
   T3_CHAT_THEME,
