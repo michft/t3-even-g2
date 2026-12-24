@@ -1206,7 +1206,7 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
         ]
       : section(0, activeEnd, ["pinned", "active"])),
   ];
-  if (workingShelfHeaderIndex !== null && workingCount > 0) {
+  if (workingShelfHeaderIndex !== null) {
     result.push({
       type: "list-working-shelf",
       key: "list-working-shelf",
@@ -1216,7 +1216,7 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
     });
     result.push(...section(workingShelfHeaderIndex, workingEnd, ["working"]));
   }
-  if (snoozedShelfHeaderIndex !== null && snoozedCount > 0) {
+  if (snoozedShelfHeaderIndex !== null) {
     result.push({
       type: "list-snoozed-shelf",
       key: "list-snoozed-shelf",
@@ -1226,7 +1226,7 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
     });
     result.push(...section(snoozedShelfHeaderIndex, snoozedEnd, ["snoozed"]));
   }
-  if (settledShelfHeaderIndex !== null && settledCount > 0) {
+  if (settledShelfHeaderIndex !== null) {
     result.push({
       type: "list-settled-shelf",
       key: "list-settled-shelf",
@@ -1272,6 +1272,8 @@ export function buildThreadListItems(input: {
   readonly settledLimit?: number;
   readonly now: string;
   readonly workingShelfEnabled?: boolean;
+  /** Keep headings in a populated mobile list even when a section has no rows. */
+  readonly showEmptyThreadSections?: boolean;
   readonly workingShelfExpanded?: boolean;
   readonly projectFolders?: ThreadListProjectFolders | null;
   readonly isWorking?: (thread: EnvironmentThreadShell) => boolean;
@@ -1452,21 +1454,25 @@ export function buildThreadListItems(input: {
   } else {
     push("active", orderedActive, { variant: "card", snoozed: false, pinned: false });
   }
-  const workingShelfHeaderIndex = shelves.workingCount > 0 ? items.length : null;
+  const showEmpty =
+    input.showEmptyThreadSections === true &&
+    (partition.visibleThreads.length > 0 || shelves.settledCount > 0);
+  const workingShelfHeaderIndex =
+    shelves.workingCount > 0 || (showEmpty && workingShelfEnabled) ? items.length : null;
   push(
     "working",
     shelves.visibleWorkingThreads,
     { variant: "card", snoozed: false, pinned: false },
     input.workingShelfExpanded ? partition.workingThreads : null,
   );
-  const snoozedShelfHeaderIndex = shelves.snoozedCount > 0 ? items.length : null;
+  const snoozedShelfHeaderIndex = showEmpty || shelves.snoozedCount > 0 ? items.length : null;
   push(
     "snoozed",
     shelves.visibleSnoozedThreads,
     { variant: "slim", snoozed: true, pinned: false },
     input.snoozedShelfExpanded ? partition.snoozedThreads : null,
   );
-  const settledShelfHeaderIndex = shelves.settledCount > 0 ? items.length : null;
+  const settledShelfHeaderIndex = showEmpty || shelves.settledCount > 0 ? items.length : null;
   push(
     "settled",
     shelves.renderedSettledThreads,

@@ -104,6 +104,7 @@ export function GeneralScreen() {
   const m = useMessages();
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const preferences = useAtomValue(preferencesAtom);
+  const working = !preferences.boringSidebarEnabled && preferences.workingShelfEnabled;
   return (
     <SettingsPage>
       <GroupedSection>
@@ -134,17 +135,54 @@ export function GeneralScreen() {
         ))}
       </GroupedSection>
       <GroupedSection
-        title={m(msg("Sidebar"))}
-        footer={m(
-          msg(
-            "Fold working and monitoring threads into a Working section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved.",
-          ),
-        )}
+        title={m(msg("Thread sections"))}
+        footer={
+          preferences.boringSidebarEnabled
+            ? m(msg("Turn off project folders to use the Working section."))
+            : m(
+                msg(
+                  "Tap a heading in the thread list to expand or collapse it. Your choices are saved on this device.",
+                ),
+              )
+        }
       >
         <ToggleRow
+          title={m(msg("Boring sidebar (group by project)"))}
+          value={preferences.boringSidebarEnabled}
+          onChange={(boringSidebarEnabled) => void savePreferences({ boringSidebarEnabled })}
+        />
+        <ToggleRow
           title={m(msg("Working section"))}
-          value={preferences.workingShelfEnabled}
+          value={working}
+          disabled={preferences.boringSidebarEnabled}
           onChange={(workingShelfEnabled) => void savePreferences({ workingShelfEnabled })}
+        />
+        <ToggleRow
+          title={m(msg("Show empty sections"))}
+          value={preferences.showEmptyThreadSections}
+          onChange={(showEmptyThreadSections) => void savePreferences({ showEmptyThreadSections })}
+        />
+        <ToggleRow
+          title={m(msg("Expand Working"))}
+          value={working && preferences.threadListWorkingShelfExpanded}
+          disabled={!working}
+          onChange={(threadListWorkingShelfExpanded) =>
+            void savePreferences({ threadListWorkingShelfExpanded })
+          }
+        />
+        <ToggleRow
+          title={m(msg("Expand Snoozed"))}
+          value={preferences.threadListSnoozedShelfExpanded}
+          onChange={(threadListSnoozedShelfExpanded) =>
+            void savePreferences({ threadListSnoozedShelfExpanded })
+          }
+        />
+        <ToggleRow
+          title={m(msg("Expand Settled"))}
+          value={preferences.threadListSettledShelfExpanded}
+          onChange={(threadListSettledShelfExpanded) =>
+            void savePreferences({ threadListSettledShelfExpanded })
+          }
         />
       </GroupedSection>
       <GroupedSection title={m(msg("New threads"))}>

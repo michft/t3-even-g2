@@ -972,6 +972,7 @@ function ChatsContent() {
         settledLimit: settledVisibleCount,
         now: layoutTime,
         workingShelfEnabled,
+        showEmptyThreadSections: preferences.showEmptyThreadSections,
         workingShelfExpanded,
         projectFolders,
         inboxReturnAt: inbox.returnedAt,
@@ -996,6 +997,7 @@ function ChatsContent() {
       settledVisibleCount,
       layoutTime,
       workingShelfEnabled,
+      preferences.showEmptyThreadSections,
       workingShelfExpanded,
       projectFolders,
       inbox,
@@ -1391,7 +1393,9 @@ function ChatsContent() {
   // avoiding re-renders at cold launch and on every navigation-bar collapse frame while scrolling.
   const mightFitShelves =
     items.length * SHELF_MIN_HEIGHT < height &&
-    (layout.workingCount > 0 || layout.snoozedCount > 0 || layout.settledCount > 0);
+    (layout.workingShelfHeaderIndex !== null ||
+      layout.snoozedShelfHeaderIndex !== null ||
+      layout.settledShelfHeaderIndex !== null);
   const topInset = useSafeArea(
     ...(Platform.OS === "ios" && mightFitShelves ? ["top" as const] : []),
   ).top;
