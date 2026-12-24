@@ -9,6 +9,11 @@ PR: documentation relevance, focused validation, minimal design, regression
 assessment, and independent agent review evidence are required.
 Run independent tasks in parallel, each file-editing task in its own JJ
 workspace, following the [workspace guide](docs/agents/worktree.md).
+
+**PR stacking is mandatory.** Stack on the previous unmerged PR or wait for
+it to merge before starting another change. Ask before making exceptions.
+See [PR stacking](docs/agents/worktree.md#sequential-changes-and-pr-stacking).
+
 `.plans/` is for planning only. Building, deployment, issues, debugging, and
 contributor guidance belong in tracked public `docs/`, with explicit G2 examples.
 Link guides from the README, docs index, or contribution guide. Use placeholders
