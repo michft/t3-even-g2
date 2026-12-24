@@ -1,4 +1,4 @@
-import type { ThreadOriginColorMode } from "@t3tools/contracts";
+import type { ThreadOriginColorMode } from "@t3tools/contracts/settings";
 import { environmentColorForeground } from "@t3tools/shared/environmentColor";
 
 import {

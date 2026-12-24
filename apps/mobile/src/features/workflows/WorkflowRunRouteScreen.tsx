@@ -11,7 +11,8 @@ import {
   type WorkflowRunNode,
   withWorkflowRun,
 } from "@t3tools/client-runtime/workflows";
-import { EnvironmentId, type WorkflowQuestion } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { WorkflowQuestion } from "@t3tools/contracts/workflow";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { useGT, useMessages } from "gt-react-native";
 import { useRef, useState } from "react";

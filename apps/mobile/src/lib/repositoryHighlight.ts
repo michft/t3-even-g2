@@ -1,11 +1,7 @@
 import { mSource, msg } from "gt-react-native";
 import type { MessageResolver } from "../i18n/messages";
-import {
-  repositoryGroupingKeyOf,
-  type RepositoryIdentity,
-  type EnvironmentId,
-  type ProjectId,
-} from "@t3tools/contracts";
+import { repositoryGroupingKeyOf, type RepositoryIdentity } from "@t3tools/contracts/environment";
+import { type EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
 import { scopedProjectKey } from "./scopedEntities";
 import type { MenuAction } from "@react-native-menu/menu";
 import {

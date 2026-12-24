@@ -4,11 +4,8 @@ import {
   projectedSubagentsToRuntime,
 } from "@t3tools/client-runtime/state/subagentRuntime";
 import { deriveThreadSubagentsOverview } from "@t3tools/client-runtime/state/thread-subagents";
-import {
-  RuntimeRequestId,
-  ThreadId,
-  type OrchestrationV2SubagentWorkflow,
-} from "@t3tools/contracts";
+import { RuntimeRequestId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2SubagentWorkflow } from "@t3tools/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 
 import { makeRawThreadShell } from "../../test-fixtures";

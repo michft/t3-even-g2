@@ -11,6 +11,10 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 
 ### Changed
 
+- Integrate T3 Nightly `v0.1.18-nightly.20261223.6701`. Keep fork G2 controls,
+  Spaces and question attachments with the new contract imports and keyboard
+  jump hints.
+
 - Check fork PRs and their cross-package interactions on GitHub. Published
   Nightly imports use focused local tests and retain independent review.
 

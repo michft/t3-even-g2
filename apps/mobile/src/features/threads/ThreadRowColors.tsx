@@ -2,7 +2,7 @@ import { useGT } from "gt-react-native";
 import { memo, useId } from "react";
 import { View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import type { ThreadOriginColorMode } from "@t3tools/contracts";
+import type { ThreadOriginColorMode } from "@t3tools/contracts/settings";
 
 /** Static edge washes sit beneath row content; tabs remain visible in every display mode. */
 export const ThreadRowColors = memo(function ThreadRowColors(props: {

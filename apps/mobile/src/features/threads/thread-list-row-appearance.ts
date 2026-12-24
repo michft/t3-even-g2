@@ -1,6 +1,6 @@
 import { mSource, msg } from "gt-react-native";
 import type { ViewStyle } from "react-native";
-import type { ThreadOriginColorMode } from "@t3tools/contracts";
+import type { ThreadOriginColorMode } from "@t3tools/contracts/settings";
 
 import type { MessageResolver } from "../../i18n/messages";
 import type { MobileThemeVariables } from "../../lib/mobileTheme";

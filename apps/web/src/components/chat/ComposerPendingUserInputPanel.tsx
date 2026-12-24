@@ -1,5 +1,5 @@
+import type { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react";
-import { type RuntimeRequestId } from "@t3tools/contracts";
 import { memo } from "react";
 import { type PendingUserInput } from "../../session-logic";
 import { ComposerBanner } from "./ComposerBanner";
