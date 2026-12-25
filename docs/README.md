@@ -12,6 +12,9 @@ New to T3 Code? Start with the **[User Guide & Index](./user/README.md)** for ho
 - [Settings and project overrides](./user/project-settings.md) · [Project config (`t3.json`)](./user/t3-json.md) · [Multi-repo projects](./user/multi-repo-projects.md)
 
 - [Even G2 glasses and R1 ring](./user/even-g2.md)
+- [T3 Mobile roadmap for the Even G2 fork](../README.md#planned-for-t3-mobile)
+  covers local hosting, open-weight inference, GitHub downloads and TestFlight
+  requests.
 
 ### Workspace tools & automation
 
