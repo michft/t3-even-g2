@@ -30,6 +30,15 @@ T3 Code is an open-source control plane for coding agents. It gives the coding a
 - **No local-model focus**: T3 Code is designed for frontier coding agents (though OpenAI-compatible local endpoints like Ollama can be used for lightweight [text generation](./text-generation.md) like thread titles).
 - **Device vs. server settings**: Appearance, keybinding preferences, and saved PR views live per device; provider configs, thread rules, worktree cleanup, and scheduled tasks live on each server environment (with per-project overrides).
 
+### Planned for the Even G2 fork
+
+Today, [Even G2](./even-g2.md) users need a custom app and a separate T3
+host. The fork plans to let you run a T3 server on your mobile device and
+use open-weight models for coding. Where those models will run is undecided.
+
+The fork also plans to offer prebuilt apps through GitHub Releases and a way
+to request a TestFlight invitation for iPhone or iPad.
+
 ## Quickstart
 
 1. **Install T3 Code** on the machine where your agents will run ([Install T3 Code](./install.md)).

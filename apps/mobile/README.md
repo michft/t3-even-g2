@@ -9,6 +9,16 @@ Use **Settings → General** to
 [configure thread sections](../../docs/user/thread-sidebar.md#thread-sections-on-mobile)
 on this device.
 
+## Even G2 fork
+
+For G2 support, [build the fork](../../docs/operations/even-g2.md) and
+[connect to a T3 server](../../docs/user/remote-access.md). A Release build
+bundles the app’s JavaScript, but still needs a separate host for agents.
+
+The [T3 Mobile roadmap](../../README.md#planned-for-t3-mobile) covers a local
+server on the device, open-weight inference, downloadable builds on GitHub
+and a way to request TestFlight access.
+
 ## Quickstart
 
 > [!NOTE]
