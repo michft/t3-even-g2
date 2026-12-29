@@ -73,6 +73,7 @@ const testLayer = (
         DesktopBackendPool.layerTest([primary]),
         Layer.succeed(DesktopLocalEnvironmentAuth.DesktopLocalEnvironmentAuth, {
           getBearerToken: Effect.succeed("desktop-session"),
+          forgetBearerToken: () => Effect.void,
         }),
         Layer.succeed(HttpClient.HttpClient, HttpClient.make(request)),
       ),
