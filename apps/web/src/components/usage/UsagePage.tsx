@@ -199,6 +199,7 @@ export function UsagePage() {
   const shortcutTitle = (
     option: (typeof METRIC_OPTIONS)[number] | (typeof WINDOW_OPTIONS)[number],
   ) => {
+    if (option.command === null) return m(option.label);
     const shortcut = shortcutLabelForCommand(keybindings, option.command, {
       context: { usagePageOpen: true },
     });
@@ -316,7 +317,9 @@ export function UsagePage() {
       return;
     }
     const metricOption = METRIC_OPTIONS.find((option) => option.command === command);
-    const periodOption = WINDOW_OPTIONS.find((option) => option.command === command);
+    const periodOption = WINDOW_OPTIONS.find(
+      (option) => option.command !== null && option.command === command,
+    );
     if (!metricOption && !periodOption) return;
 
     event.preventDefault();

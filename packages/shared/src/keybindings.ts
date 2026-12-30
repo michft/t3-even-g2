@@ -187,12 +187,8 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
   // macOS reserves Cmd+Shift+3 and Cmd+Shift+4 for screenshots, so the app never sees them there.
   { key: "mod+shift+3", command: "usage.period.month", when: "usagePageOpen && !isMac" },
   { key: "mod+shift+4", command: "usage.period.quarter", when: "usagePageOpen && !isMac" },
-  { key: "mod+shift+5", command: "usage.period.halfYear", when: "usagePageOpen && !isMac" },
-  { key: "mod+shift+6", command: "usage.period.year", when: "usagePageOpen && !isMac" },
   { key: "mod+alt+3", command: "usage.period.month", when: "usagePageOpen && isMac" },
   { key: "mod+alt+4", command: "usage.period.quarter", when: "usagePageOpen && isMac" },
-  { key: "mod+alt+5", command: "usage.period.halfYear", when: "usagePageOpen && isMac" },
-  { key: "mod+alt+6", command: "usage.period.year", when: "usagePageOpen && isMac" },
 ];
 
 function normalizeKeyToken(token: string): string {

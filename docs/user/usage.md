@@ -4,8 +4,8 @@ Track token usage, cache hit rates, estimated API-equivalent costs, and pooled s
 
 - **Open Usage**: Click **Usage** in the sidebar, press `mod+u` (web/desktop outside terminals), or pick **Usage** on mobile.
 - **Quick shortcuts** (web and desktop): Press `C` for Cost, `T` for Tokens,
-  `L` for Limits, or `Esc` to go back. Use `mod+Shift+1` through `mod+Shift+6`
-  for 24h, 7d, 30d, 90d, 180d and 365d. On Mac, use `Cmd+Option` for 3–6.
+  `L` for Limits, or `Esc` to go back. Use `mod+Shift+1` through `mod+Shift+4`
+  for 24h, 7d, 30d and 90d. On Mac, use `Cmd+Option` for 3 and 4.
 
 On **Cost** and **Tokens**, select **180 days** or **365 days** to see
 weekly totals. The last week includes only the days in the selected period.
