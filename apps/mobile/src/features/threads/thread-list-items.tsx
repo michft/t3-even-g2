@@ -3391,7 +3391,6 @@ export function ThreadRowLines(props: {
   const status = props.status ?? null;
   const titleLine =
     VISIBLE_ROW_LINES.find((line) => layout[line].some((token) => token.id === "title")) ?? "top";
-  const titleLineIndex = VISIBLE_ROW_LINES.indexOf(titleLine);
   const nodes = new Map<SidebarRowToken, ReactNode>();
   const itemNode = (token: SidebarRowToken) => {
     if (nodes.has(token)) return nodes.get(token);
@@ -3419,17 +3418,8 @@ export function ThreadRowLines(props: {
   );
   const trailing = slotTime ? itemNode(slotTime) : timeShown ? null : status;
   const showsTopTrailing = trailing !== null || Boolean(props.topTrailing);
-  // Lines under the title start where the title text does.
-  const titleTextInset = layout[titleLine]
-    .slice(
-      0,
-      layout[titleLine].findIndex((token) => token.id === "title"),
-    )
-    .some((token) => token.id === "projectIcon" && content.project)
-    ? metrics.projectIconSize + 8
-    : 0;
   const renderItems = (tokens: ReadonlyArray<SidebarRowToken>, onTitleLine: boolean) =>
-    tokens.map((token) => {
+    tokens.map((token, index) => {
       const node = itemNode(token);
       if (node === null) return null;
       const grows =
@@ -3444,6 +3434,7 @@ export function ThreadRowLines(props: {
             token.id === "title" ? "min-w-12" : "min-w-0",
             grows ? "flex-1" : isTextItem(token) ? "shrink" : "shrink-0",
             alignToTitleFirstLine && "justify-center",
+            token.id === "projectIcon" && tokens[index + 1]?.id === "title" && "-me-1",
           )}
           style={alignToTitleFirstLine ? { minHeight: metrics.titleLineHeight } : undefined}
         >
@@ -3457,7 +3448,6 @@ export function ThreadRowLines(props: {
       {visibleLines.map((line, visibleIndex) => {
         const tokens = lines[line]!;
         const isTitleLine = line === titleLine;
-        const lineIndex = VISIBLE_ROW_LINES.indexOf(line);
         const shown =
           line === "top" && slotTime ? tokens.filter((token) => token !== slotTime) : tokens;
         return (
@@ -3471,7 +3461,6 @@ export function ThreadRowLines(props: {
               style={{
                 // A kept line holds its height even when it has nothing to show.
                 minHeight: isTitleLine ? metrics.titleLineHeight : metrics.metadataLineHeight,
-                paddingLeft: lineIndex > titleLineIndex ? titleTextInset : 0,
               }}
             >
               {renderItems(shown, isTitleLine)}
@@ -3488,9 +3477,7 @@ export function ThreadRowLines(props: {
               ) : null}
             </View>
             {isTitleLine && props.belowTitle ? (
-              <View className="mt-1" style={{ paddingLeft: titleTextInset }}>
-                {props.belowTitle}
-              </View>
+              <View className="mt-1">{props.belowTitle}</View>
             ) : null}
           </View>
         );

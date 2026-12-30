@@ -19,7 +19,8 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 ### Changed
 
 - Mobile thread rows now default to two lines. Snoozed threads show the time
-  left beside the title, next to any status.
+  left beside the title, next to any status. The project icon sits beside the
+  title without indenting the details below.
 
 - Integrate T3 Nightly `v0.1.19-nightly.20261229.6992`. Keep G2 dictation,
   plain-chat answers, Spaces and repository colours alongside the new thread

@@ -33,7 +33,7 @@ const PROJECT_ICON_SIZE = 20;
 // One object per shape, so a re-rendered row hands the native view the layout it already has.
 const lineLayouts = new Map<number, ReturnType<typeof makeLineLayout>>();
 
-function makeLineLayout(isTitleLine: boolean, first: boolean, inset: boolean) {
+function makeLineLayout(isTitleLine: boolean, first: boolean) {
   return {
     flexDirection: "row" as const,
     alignItems: isTitleLine ? ("flex-start" as const) : ("center" as const),
@@ -41,15 +41,14 @@ function makeLineLayout(isTitleLine: boolean, first: boolean, inset: boolean) {
     marginTop: first ? 0 : 4,
     // A kept line holds its height even when it has nothing to show.
     minHeight: isTitleLine ? TITLE_LINE_HEIGHT : METADATA_LINE_HEIGHT,
-    paddingLeft: inset ? PROJECT_ICON_SIZE + 8 : 0,
   };
 }
 
-function lineLayout(isTitleLine: boolean, first: boolean, inset: boolean) {
-  const key = (isTitleLine ? 4 : 0) + (first ? 2 : 0) + (inset ? 1 : 0);
+function lineLayout(isTitleLine: boolean, first: boolean) {
+  const key = (isTitleLine ? 2 : 0) + (first ? 1 : 0);
   let layout = lineLayouts.get(key);
   if (layout === undefined) {
-    layout = makeLineLayout(isTitleLine, first, inset);
+    layout = makeLineLayout(isTitleLine, first);
     lineLayouts.set(key, layout);
   }
   return layout;
@@ -98,6 +97,7 @@ const TITLE_LINE_NONE_LAYOUT = {
   minHeight: TITLE_LINE_HEIGHT,
   justifyContent: "center",
 } as const;
+const TITLE_ICON_LAYOUT = { ...TITLE_LINE_NONE_LAYOUT, marginRight: -4 } as const;
 // The title keeps room for a few letters beside badges that do not shrink.
 const TITLE_GROW_LAYOUT = { flex: 1, minWidth: 48 } as const;
 const TITLE_SHRINK_LAYOUT = { flexShrink: 1, minWidth: 48 } as const;
@@ -509,7 +509,6 @@ export function ThreadRowLines(props: {
   );
   const titleLine =
     VISIBLE_ROW_LINES.find((line) => layout[line].some((token) => token.id === "title")) ?? "top";
-  const titleLineIndex = VISIBLE_ROW_LINES.indexOf(titleLine);
   const nodes = new Map<SidebarRowToken, ReactNode>();
   const itemNode = (token: SidebarRowToken) => {
     if (nodes.has(token)) return nodes.get(token);
@@ -537,16 +536,8 @@ export function ThreadRowLines(props: {
   );
   const trailing = slotTime ? itemNode(slotTime) : timeShown ? null : status;
   const showsTopTrailing = trailing !== null || Boolean(props.topTrailing);
-  // Lines under the title start where the title text does.
-  const hasLeadingProjectIcon = layout[titleLine]
-    .slice(
-      0,
-      layout[titleLine].findIndex((token) => token.id === "title"),
-    )
-    .some((token) => token.id === "projectIcon" && content.project !== null);
-
   const renderItems = (tokens: ReadonlyArray<SidebarRowToken>, onTitleLine: boolean) =>
-    tokens.map((token) => {
+    tokens.map((token, index) => {
       const node = itemNode(token);
       if (node === null) return null;
       const grows =
@@ -565,7 +556,9 @@ export function ThreadRowLines(props: {
                 : onTitleLine
                   ? isTextItem(token)
                     ? TITLE_LINE_SHRINK_LAYOUT
-                    : TITLE_LINE_NONE_LAYOUT
+                    : token.id === "projectIcon" && tokens[index + 1]?.id === "title"
+                      ? TITLE_ICON_LAYOUT
+                      : TITLE_LINE_NONE_LAYOUT
                   : isTextItem(token)
                     ? FLEX_SHRINK_LAYOUT
                     : FLEX_NONE_LAYOUT
@@ -579,7 +572,7 @@ export function ThreadRowLines(props: {
   const firstLine = VISIBLE_ROW_LINES.find((line) => lines[line] !== null);
   return (
     <>
-      {VISIBLE_ROW_LINES.map((line, lineIndex) => {
+      {VISIBLE_ROW_LINES.map((line) => {
         const tokens = lines[line];
         if (tokens === null) return null;
         const first = line === firstLine;
@@ -588,13 +581,7 @@ export function ThreadRowLines(props: {
           line === "top" && slotTime ? tokens.filter((token) => token !== slotTime) : tokens;
         return (
           <View key={line}>
-            <View
-              layout={lineLayout(
-                isTitleLine,
-                first,
-                hasLeadingProjectIcon && lineIndex > titleLineIndex,
-              )}
-            >
+            <View layout={lineLayout(isTitleLine, first)}>
               {renderItems(shown, isTitleLine)}
               {line === "top" && showsTopTrailing ? (
                 <View layout={isTitleLine ? TITLE_TRAILING_LAYOUT : METADATA_TRAILING_LAYOUT}>

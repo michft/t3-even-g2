@@ -119,7 +119,6 @@ import {
 const TITLE_LINE_HEIGHT = 23;
 const METADATA_LINE_HEIGHT = 17;
 const PROJECT_ICON_SIZE = 20;
-const TITLE_INSET = PROJECT_ICON_SIZE + 8;
 
 const CARD_CONTAINER_LAYOUT = {
   paddingLeft: 20,
@@ -157,7 +156,7 @@ const SIDEBAR_GROUP_CARD_CONTAINER_LAYOUT = {
   minHeight: GROUP_ROW_MIN_HEIGHT,
   justifyContent: "center" as const,
 };
-const GROUP_CONTENT_LAYOUT = { paddingLeft: TITLE_INSET } as const;
+const GROUP_CONTENT_LAYOUT = { paddingLeft: PROJECT_ICON_SIZE + 8 } as const;
 const GROUP_RAIL_ELBOW_WIDTH = 8;
 const GROUP_RAIL_RADIUS = 4;
 const GROUP_RAIL_STROKE = 1;
@@ -224,7 +223,11 @@ const TOP_ROW_LAYOUT = {
   gap: 8,
   minHeight: TITLE_LINE_HEIGHT * 2,
 };
-const PROJECT_ICON_WRAP_LAYOUT = { height: TITLE_LINE_HEIGHT, justifyContent: "center" as const };
+const PROJECT_ICON_WRAP_LAYOUT = {
+  height: TITLE_LINE_HEIGHT,
+  justifyContent: "center" as const,
+  marginRight: -4,
+};
 const FLEX_ONE_LAYOUT = { flex: 1 } as const;
 const CARD_TITLE_LAYOUT = { ...FLEX_ONE_LAYOUT, ...TITLE_TEXT_LAYOUT };
 const STATUS_CLUSTER_LAYOUT = {
@@ -260,22 +263,13 @@ const PR_PRESSABLE_LAYOUT = {
   marginLeft: -2,
   padding: 10,
 };
-const SUB_ROW_INSET_LAYOUT = {
+const SUB_ROW_LAYOUT = {
   marginTop: 4,
   flexDirection: "row" as const,
   alignItems: "center" as const,
   minHeight: METADATA_LINE_HEIGHT,
-  paddingLeft: TITLE_INSET,
 };
-const SUB_ROW_FLUSH_LAYOUT = {
-  marginTop: 4,
-  flexDirection: "row" as const,
-  alignItems: "center" as const,
-  minHeight: METADATA_LINE_HEIGHT,
-  paddingLeft: 0,
-};
-const SEARCH_INSET_LAYOUT = { marginTop: 4, paddingLeft: TITLE_INSET } as const;
-const SEARCH_FLUSH_LAYOUT = { marginTop: 4, paddingLeft: 0 } as const;
+const SEARCH_LAYOUT = { marginTop: 4 } as const;
 const HISTORY_ICON_LAYOUT = { marginRight: -4 } as const;
 const PROVIDER_NAME_LAYOUT = { marginLeft: 6, maxWidth: 140 } as const;
 const DIVIDER_LAYOUT = { height: 1, marginLeft: 20 } as const;
@@ -960,7 +954,7 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
       error={threadCardError(thread, card.status, theme, tone)}
       belowTitle={
         context.searchMatch === undefined ? undefined : (
-          <View layout={project === null ? SEARCH_FLUSH_LAYOUT : SEARCH_INSET_LAYOUT}>
+          <View layout={SEARCH_LAYOUT}>
             <SearchMatchExcerpt
               match={context.searchMatch}
               query={context.searchQuery}
@@ -1130,7 +1124,7 @@ function defaultThreadCard(
         </View>
       </View>
       {context.searchMatch === undefined ? null : (
-        <View layout={project === null ? SEARCH_FLUSH_LAYOUT : SEARCH_INSET_LAYOUT}>
+        <View layout={SEARCH_LAYOUT}>
           <SearchMatchExcerpt
             match={context.searchMatch}
             query={context.searchQuery}
@@ -1140,7 +1134,7 @@ function defaultThreadCard(
           />
         </View>
       )}
-      <View layout={project === null ? SUB_ROW_FLUSH_LAYOUT : SUB_ROW_INSET_LAYOUT}>
+      <View layout={SUB_ROW_LAYOUT}>
         {error !== null ? (
           <Text
             fontSize={13}
