@@ -102,7 +102,7 @@ export function ThreadWorkflowGroup(props: {
             >
               {statusLabel}
             </Text>
-            <WorkflowElapsed timing={group.workflow} />
+            <WorkflowElapsed environmentId={props.environmentId} timing={group.workflow} />
           </>
         }
         onPress={
@@ -252,7 +252,7 @@ function WorkflowMemberRow(props: {
             {statusLabel}
           </Text>
           {cached === null ? (
-            <WorkflowElapsed timing={member} />
+            <WorkflowElapsed environmentId={props.environmentId} timing={member} />
           ) : (
             <>
               <MetaSeparator />
@@ -332,8 +332,11 @@ export function MetaSeparator() {
   );
 }
 
-function WorkflowElapsed(props: { readonly timing: ElapsedTiming }) {
-  const elapsed = useElapsedLabel(props.timing);
+function WorkflowElapsed(props: {
+  readonly environmentId: EnvironmentId;
+  readonly timing: ElapsedTiming;
+}) {
+  const elapsed = useElapsedLabel(props.environmentId, props.timing);
   return elapsed === null ? null : (
     <>
       <MetaSeparator />
@@ -346,9 +349,10 @@ function WorkflowElapsed(props: { readonly timing: ElapsedTiming }) {
 
 type ElapsedTiming = Parameters<typeof deriveSubagentElapsedMs>[0];
 
-function useElapsedLabel(timing: ElapsedTiming): string | null {
+function useElapsedLabel(environmentId: EnvironmentId, timing: ElapsedTiming): string | null {
   const running = isActiveSubagentStatus(timing.status);
   const nowMs = useVisibleElapsedClock(
+    environmentId,
     running && timing.startedAt ? Date.parse(timing.startedAt) : null,
   );
   const messages = useMessages();
