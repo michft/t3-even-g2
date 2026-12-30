@@ -15,17 +15,35 @@ Threads are tinted by the server they come from, with a device-local Tint,
 Solid, or Off choice. On iPhone and iPad, thread rows also show a per-repository
 color. See [thread origin colors](docs/user/appearance.md#thread-origin-colors).
 
-Everything else should track upstream that is **T3 Code**
+## Planned for T3 Mobile
+
+Today, the [Even G2 app](docs/user/even-g2.md) connects to a T3 server on
+another computer. The following features are planned for this fork.
+
+- **Local server.** Run the T3 server on the mobile device so you can start a
+  thread without a separate computer.
+- **Open-weight inference.** Run an open-weight model for coding threads.
+  The choice of compute host and hardware requirements are still open.
+- **GitHub downloads.** Download prebuilt apps from the fork’s GitHub Releases
+  page without building from source.
+- **TestFlight requests.** Request an invitation to test the fork on iPhone
+  or iPad.
+
+## Using the fork today
 
 To help investigate fork issues, see the
 [Even G2 triage guide](docs/operations/even-g2-triage.md), including reporting
 from the phone and collecting diagnostics.
 See [glasses setup and controls](docs/user/even-g2.md) and
 [native builds and diagnostics](docs/operations/even-g2.md) for G2 examples.
-For beta updates on iPhone and iPad, follow the
-[fork TestFlight setup](docs/operations/even-g2.md#testflight-updates-for-the-fork).
+Maintainers can follow the
+[fork TestFlight setup](docs/operations/even-g2.md#testflight-updates-for-the-fork)
+to distribute beta builds.
 Fork contributors follow [PR quality and human acceptance](docs/agents/pr-quality.md).
 See the [fork changelog](CHANGELOG.md) for downstream changes.
+
+Outside these fork changes, we aim to track upstream T3 Code. The upstream
+downloads below omit the G2 integration.
 
 <p align="center">
   <a href="https://t3.codes">

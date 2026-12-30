@@ -5,6 +5,10 @@ Hermes renderer with UIKit/AndroidX hosts. React Native is not involved. The app
 `@t3tools/client-runtime` unchanged. Only the host layers in `src/platform`, `src/connection` and
 `src/cloud` are Nitro-specific.
 
+This trial connects to an existing T3 server. For the Even G2 fork’s plans
+for local hosting, inference and beta distribution, see the
+[T3 Mobile roadmap](../../README.md#planned-for-t3-mobile).
+
 Scope: pair by link or sign in to T3 Connect; a cross-environment thread list; a thread view with
 markdown, collapsed work and a keyboard-following, growing composer with dictation and a model picker;
 send a message; pull requests and issues across environments, with merge, approve, state actions and
