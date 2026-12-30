@@ -186,6 +186,8 @@ import {
 } from "../settings/appearance/AppearancePreferencesProvider";
 import { pullRequestStatus } from "../pull-requests/pullRequestStatus";
 import {
+  mobileThreadRowNeedsCard,
+  threadRowProjectLabel,
   resolveSidebarRowLines,
   type SidebarRowLayout,
   type SidebarRowToken,
@@ -280,7 +282,7 @@ const STATUS_ICON_SIZE = Platform.OS === "android" ? (13 * 24) / 20 : 13;
 const WOKE_ICON_SIZE = Platform.OS === "android" ? (13 * 24) / 18 : 13;
 /** A row whose environment is checking in, so its content can be out of date. */
 const SYNC_DIMMED_STYLE = { opacity: 0.76 } as const;
-const FADED_CARD_STYLE = { opacity: 0.55 } as const;
+const FADED_CARD_STYLE = { opacity: 0.76 } as const;
 const DONE_STATUS_LABEL: StatusLabel = {
   label: msg({ context: "thread status, turn finished" })`Done`,
   icon: "checkmark.circle.fill",
@@ -1351,6 +1353,9 @@ export const ThreadListPendingRow = memo(function ThreadListPendingRow(props: {
     timeLabel: "",
     metrics,
     tone: {
+      location: selected
+        ? selectedThreadRowColors.foregroundClassName
+        : rowAppearance.foregroundClassName,
       text: selected
         ? selectedThreadRowColors.mutedForegroundClassName
         : rowAppearance.tertiaryForegroundClassName,
@@ -1756,10 +1761,18 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     },
     m,
   );
-  const rowAccessibilityLabel =
-    hostPressure === null
-      ? baseAccessibilityLabel
-      : `${baseAccessibilityLabel}, ${hostPressure.title}`;
+  const location = VISIBLE_ROW_LINES.flatMap((line) => rowLayout[line]).flatMap((token) => {
+    if (token.id === "environment" && token.form === "wide") return [props.environmentLabel];
+    if (token.id === "projectName" && token.form === "folder")
+      return [
+        threadRowProjectLabel(token.form, props.project?.workspaceRoot, props.projectDisplayName),
+      ];
+    return [];
+  });
+  const usesCard = variant === "card" || grouped || mobileThreadRowNeedsCard(rowLayout);
+  const rowAccessibilityLabel = [baseAccessibilityLabel, ...location, hostPressure?.title]
+    .filter(Boolean)
+    .join(", ");
 
   const visitThread = useAtomCommand(threadEnvironment.visit, { reportFailure: false });
   const markThreadUnread = useAtomCommand(threadEnvironment.markUnread, { reportFailure: false });
@@ -2506,6 +2519,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     timeLabel,
     metrics,
     tone: {
+      location: selected
+        ? selectedThreadRowColors.foregroundClassName
+        : rowAppearance.foregroundClassName,
       text: selected
         ? selectedThreadRowColors.mutedForegroundClassName
         : rowAppearance.tertiaryForegroundClassName,
@@ -2672,7 +2688,12 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       </View>
     </View>
   ) : (
-    dimmedCardContent
+    <>
+      {dimmedCardContent}
+      {snoozedRow && snoozeWakeLabelText ? (
+        <Text className={cn("text-xs", rowItemContent.tone.text)}>{snoozeWakeLabelText}</Text>
+      ) : null}
+    </>
   );
 
   const selectableCardContent =
@@ -2745,7 +2766,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   // iOS exposes the menu around the row to VoiceOver, not the row, so both carry the actions.
   const rowAccessibility = (swipe?: ThreadSwipeAccessibility) => ({
     accessibilityActions: [
-      ...(variant === "card" || props.outline ? rowAccessibilityActions : slimAccessibilityActions),
+      ...(usesCard ? rowAccessibilityActions : slimAccessibilityActions),
       ...(swipe?.accessibilityActions ?? []),
     ],
     onAccessibilityAction: (event: AccessibilityActionEvent) => {
@@ -2759,7 +2780,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     },
   });
   const rowContent = (close: () => void, accessibility?: ReturnType<typeof rowAccessibility>) =>
-    variant === "card" || props.outline ? (
+    usesCard ? (
       <RowPressable
         key={`${thread.environmentId}:${thread.id}`}
         interactionClassName={rowAppearance.interactionClassName}
@@ -3088,6 +3109,7 @@ export interface ThreadRowItemContent {
   readonly timeLabel: string;
   readonly metrics: ThreadRowMetrics;
   readonly tone: {
+    readonly location?: string;
     readonly text: string;
     readonly icon: string;
     readonly mutedIcon: string;
@@ -3154,12 +3176,26 @@ export function threadRowItemNode(
           fallbackProjects={content.projectIconFallbacks ?? []}
         />
       ) : null;
-    case "projectName":
-      return content.projectDisplayName ? (
+    case "projectName": {
+      const label = threadRowProjectLabel(
+        token.form,
+        project?.workspaceRoot,
+        content.projectDisplayName,
+      );
+      if (!label) return null;
+      return token.form === "folder" ? (
+        <View className="min-w-0 flex-row items-center gap-1">
+          <SymbolView name="folder" size={metrics.machineIconSize} tintColorClassName={tone.icon} />
+          <Text className={cn("shrink text-sm font-t3-medium", tone.location ?? tone.text)}>
+            {label}
+          </Text>
+        </View>
+      ) : (
         <Text className={cn("text-xs", tone.text)} numberOfLines={1}>
-          {content.projectDisplayName}
+          {label}
         </Text>
-      ) : null;
+      );
+    }
     case "environment":
       return content.environmentLabel ? (
         <View className="min-w-0 flex-row items-center gap-1">
@@ -3172,7 +3208,7 @@ export function threadRowItemNode(
           ) : null}
           {/* Icon only needs an icon: a machine of unknown kind shows its name instead. */}
           {token.form === "compact" && content.environmentMachine ? null : (
-            <Text className={cn("shrink text-xs", tone.text)} numberOfLines={1}>
+            <Text className={cn("shrink text-sm", tone.location ?? tone.text)}>
               {content.environmentLabel}
             </Text>
           )}
@@ -3369,22 +3405,12 @@ export function ThreadRowLines(props: {
     nodes.set(token, node);
     return node;
   };
-  // A failed run's error takes the line under the title, as it always has, even when that line
-  // would fold. It replaces the line's text items and keeps its badges.
-  const errorLine = props.error ? (titleLine === "bottom" ? "middle" : "bottom") : null;
-  const resolvedLines = resolveSidebarRowLines({
+  const lines = resolveSidebarRowLines({
     lines: layout,
     titleLine,
-    keepLines: errorLine ? [...layout.keepLines, errorLine] : layout.keepLines,
+    keepLines: layout.keepLines,
     hasContent: (token) => itemNode(token) !== null,
   });
-  // A line with no items still folds, so the error gets an empty one.
-  const lines =
-    errorLine && resolvedLines[errorLine] === null
-      ? { ...resolvedLines, [errorLine]: [] }
-      : resolvedLines;
-  // A time that ends the top line sits in the trailing slot. Agents from a folded line join
-  // after it, so the slot reads the layout, not the resolved line.
   const slotTime = layout.top.at(-1)?.id === "time" ? layout.top.at(-1) : undefined;
   // A hidden time leaves the status in the trailing slot, so a status is never lost.
   const timeShown = VISIBLE_ROW_LINES.some((line) =>
@@ -3447,19 +3473,7 @@ export function ThreadRowLines(props: {
                 paddingLeft: lineIndex > titleLineIndex ? titleTextInset : 0,
               }}
             >
-              {line === errorLine && props.error ? (
-                <>
-                  <Text className={cn("flex-1 text-xs", props.error.className)} numberOfLines={1}>
-                    {props.error.text}
-                  </Text>
-                  {renderItems(
-                    shown.filter((token) => !isTextItem(token) && token.id !== "spacer"),
-                    isTitleLine,
-                  )}
-                </>
-              ) : (
-                renderItems(shown, isTitleLine)
-              )}
+              {renderItems(shown, isTitleLine)}
               {line === "top" && showsTopTrailing ? (
                 <View
                   className="ml-auto flex-row items-center gap-1.5"
@@ -3480,6 +3494,11 @@ export function ThreadRowLines(props: {
           </View>
         );
       })}
+      {props.error ? (
+        <Text className={cn("mt-1 text-xs", props.error.className)} numberOfLines={1}>
+          {props.error.text}
+        </Text>
+      ) : null}
     </>
   );
 }

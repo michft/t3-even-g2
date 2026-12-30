@@ -34,6 +34,13 @@ export function SettingsAppearanceRouteScreen() {
           paddingBottom: Math.max(insets.bottom, 18) + 18,
         }}
       >
+        <SettingsSection>
+          <SettingsRow
+            icon="text.alignleft"
+            label={gt`Thread details`}
+            target="SettingsThreadRows"
+          />
+        </SettingsSection>
         <ThemeAppearanceSection />
         {Platform.OS === "android" ? <AndroidNavigationAppearanceSection /> : null}
         <TextAppearanceSection />
@@ -48,7 +55,6 @@ export function SettingsAppearanceRouteScreen() {
             value={showUsed === true}
             onValueChange={(value) => void savePreferences({ usageLimitsShowUsed: value })}
           />
-          <SettingsRow icon="text.alignleft" label={gt`Thread rows`} target="SettingsThreadRows" />
         </SettingsSection>
       </ScrollView>
     </SettingsScreen>

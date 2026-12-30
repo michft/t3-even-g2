@@ -1,4 +1,8 @@
-import { resolveSidebarRowLayout, type SidebarRowLayout } from "../threadRowLayout.ts";
+import {
+  resolveSidebarRowLayout,
+  threadRowDetails,
+  type SidebarRowLayout,
+} from "../threadRowLayout.ts";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
@@ -188,9 +192,18 @@ export function threadGroupRowLayout(
   differences: GroupDifferences,
   rowLayout: SidebarRowLayout,
 ): SidebarRowLayout {
+  const details = threadRowDetails(rowLayout);
+  if (details.environment || details.projectName) return rowLayout;
+
+  const visible =
+    DIFFERENCES[
+      (differences.model && details.agents ? 2 : 0) |
+        (differences.pullRequest && details.pullRequest ? 4 : 0) |
+        (differences.project && details.projectIcon ? 8 : 0)
+    ]!;
   return rowLayout.hidden.some((token) => token.id === "subagents")
-    ? differences.layout
-    : (DIFFERENCES_WITH_SUBAGENTS.get(differences) ?? differences.layout);
+    ? visible.layout
+    : (DIFFERENCES_WITH_SUBAGENTS.get(visible) ?? visible.layout);
 }
 
 function groupDifferences<T extends GroupMember>(

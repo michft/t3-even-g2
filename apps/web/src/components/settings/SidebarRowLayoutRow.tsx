@@ -7,6 +7,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { Switch } from "../ui/switch";
 import { T, useGT, useMessages } from "gt-react";
 import {
   BotIcon,
@@ -65,6 +66,9 @@ import { IssueGlyph } from "../issue/issuePresentation";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import {
   DEFAULT_SIDEBAR_ROW_LAYOUT,
+  THREAD_DETAIL_SWITCHES,
+  setThreadRowDetail,
+  threadRowDetails,
   SIDEBAR_ROW_ITEMS,
   type SidebarRowItemForm,
   type SidebarRowItemId,
@@ -198,10 +202,12 @@ function SidebarRowLayoutEditor({
   sensorRef: RefObject<SidebarPointerSensor | null>;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const label = useItemLabel();
   const layout = resolveSidebarRowLayout(
     useClientSettings((settings) => settings.sidebarRowLayout),
   );
+  const details = threadRowDetails(layout);
   // Nothing moves while dragging: an insertion mark shows the drop spot, and the layout changes once
   // on drop. Positions are measured when the drag starts so the mark cannot shift its own target.
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -385,6 +391,19 @@ function SidebarRowLayoutEditor({
         </div>
         <section className="flex flex-col gap-2">
           <PreviewSidebar layout={layout} />
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            {THREAD_DETAIL_SWITCHES.map(({ id, label }) => (
+              <label key={id} className="flex items-center justify-between gap-2 py-1 text-sm">
+                {m(label)}
+                <Switch
+                  aria-label={m(label)}
+                  checked={details[id] === true}
+                  disabled={details[id] === null}
+                  onCheckedChange={(value) => saveLayout(setThreadRowDetail(layout, id, value))}
+                />
+              </label>
+            ))}
+          </div>
         </section>
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
@@ -553,13 +572,17 @@ function DraggableChip(props: {
 function useFormLabel() {
   const gt = useGT();
   return (form: SidebarRowItemForm) =>
-    form === "compact"
-      ? gt`Icon only`
-      : form === "wide"
-        ? gt`Icon and name`
-        : form === "truncate"
-          ? gt({ context: "thread title stays on one line" })`One line`
-          : gt({ context: "thread title may wrap" })`Wrap to two lines`;
+    form === "folder"
+      ? gt`Project folder`
+      : form === "name"
+        ? gt`Project name`
+        : form === "compact"
+          ? gt`Icon only`
+          : form === "wide"
+            ? gt`Icon and name`
+            : form === "truncate"
+              ? gt({ context: "thread title stays on one line" })`One line`
+              : gt({ context: "thread title may wrap" })`Wrap to two lines`;
 }
 
 /** Icon only keeps a name, such as a computer's, off the sidebar; hover still shows it. */

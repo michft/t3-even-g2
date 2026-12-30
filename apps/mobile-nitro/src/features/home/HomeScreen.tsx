@@ -1304,9 +1304,7 @@ function ChatsContent() {
         projectIconFallbacks: projectIconFallbacksByKey.get(projectKey),
         canOperate: operate?.canOperate ?? false,
         operateDenied: operate?.denied ?? false,
-        // Only rows from several environments name theirs.
-        environmentLabel:
-          environmentCount > 1 ? (labelByEnvironmentId.get(environmentId) ?? null) : null,
+        environmentLabel: labelByEnvironmentId.get(environmentId) ?? null,
         machine: listEnvironments.machineByEnvironmentId.get(environmentId),
         providers: listEnvironments.providersByEnvironmentId.get(environmentId),
         providerInstance: resolveProviderInstance(thread),
@@ -1341,7 +1339,6 @@ function ChatsContent() {
       projectDisplayNameByKey,
       projectIconFallbacksByKey,
       operateScopes,
-      environmentCount,
       labelByEnvironmentId,
       listEnvironments,
       resolveProviderInstance,
@@ -1575,8 +1572,7 @@ function ChatsContent() {
           data: {
             task: entry.pendingTask,
             showDivider: entry.showPendingDivider,
-            environmentLabel:
-              environmentCount > 1 ? (labelByEnvironmentId.get(environmentId) ?? null) : null,
+            environmentLabel: labelByEnvironmentId.get(environmentId) ?? null,
             machine: machineByEnvironmentId.get(environmentId),
             sidebarPane: inSidebar,
             projectIconFallbacks: projectIconFallbacksByKey.get(

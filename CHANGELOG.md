@@ -7,6 +7,10 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 
 ### Added
 
+- Mobile thread rows show the project folder and computer under the title by
+  default. Preview changes in **Settings → Appearance → Thread details**.
+  Web and desktop have the same switches in the sidebar row editor.
+
 - Configure Working, Snoozed and Settled in **Settings → General** on mobile
   and iPad. Choose which sections to expand and whether to show empty headings.
 

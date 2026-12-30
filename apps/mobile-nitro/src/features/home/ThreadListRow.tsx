@@ -54,7 +54,7 @@ import { requestThreadMessageJump } from "@t3tools/client-runtime/thread-message
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import {
   isDefaultSidebarRowLayout,
-  MOBILE_DEFAULT_STORED_LAYOUT,
+  mobileThreadRowNeedsCard,
   type SidebarRowLayout,
 } from "@t3tools/client-runtime/thread-row-layout";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -1029,10 +1029,15 @@ function renderStatusControl(input: {
   );
 }
 
-/**
- * The card in the default layout, the one nearly every row draws: the same lines as
- * threadCardLines gives that layout, with views that stay mounted as the status changes.
- */
+// Only the original two-line layout matches this fixed native view tree.
+const LEGACY_CARD_LAYOUT = {
+  top: ["projectIcon", "title:wrap", "time"],
+  middle: [],
+  bottom: ["environment:wide", "spacer", "pullRequest", "agents"],
+  hidden: ["projectName", "branch:wide", "terminals", "subagents", "issues"],
+  keep: ["middle", "bottom"],
+} as const;
+
 function defaultThreadCard(
   props: ThreadCardProps & { readonly live: ThreadCardLive },
   theme: Theme,
@@ -1674,9 +1679,9 @@ function ThreadListRowView(props: ThreadRowData) {
     context.syncing === true &&
     (folderCard?.syncDimmed ?? resolveThreadListRowStatus(thread) === "ready");
   const syncStyle = syncDimmed ? OPACITY_SYNC_STYLE : OPACITY_FULL_STYLE;
+  const usesCard = variant === "card" || mobileThreadRowNeedsCard(context.rowLayout);
   const usesCustomLayout =
-    variant === "card" &&
-    !isDefaultSidebarRowLayout(context.rowLayout, MOBILE_DEFAULT_STORED_LAYOUT);
+    usesCard && !isDefaultSidebarRowLayout(context.rowLayout, LEGACY_CARD_LAYOUT);
   const showsSlimIssues =
     variant !== "card" &&
     firstIssue !== undefined &&
@@ -1689,7 +1694,7 @@ function ThreadListRowView(props: ThreadRowData) {
     selectionMode &&
     !grouped &&
     project !== null &&
-    (variant === "card"
+    (usesCard
       ? !usesCustomLayout ||
         (["top", "middle", "bottom"] as const).some((line) =>
           context.rowLayout[line].some((token) => token.id === "projectIcon"),
@@ -1700,7 +1705,7 @@ function ThreadListRowView(props: ThreadRowData) {
     ? sidebarPane
       ? SIDEBAR_GROUP_CARD_CONTAINER_LAYOUT
       : GROUP_CARD_CONTAINER_LAYOUT
-    : variant === "card"
+    : usesCard
       ? sidebarPane
         ? SIDEBAR_CARD_CONTAINER_LAYOUT
         : CARD_CONTAINER_LAYOUT
@@ -1731,21 +1736,28 @@ function ThreadListRowView(props: ThreadRowData) {
           ) : null}
         </View>
       ) : (
-        (usesCustomLayout ? threadCardLines : defaultThreadCard)(
-          {
-            thread,
-            wokeAt: item.item.wokeAt,
-            pinned: item.item.pinned,
-            hasQueuedMessages: item.hasQueuedMessages,
-            timeLabel: item.timeLabel,
-            context,
-            tone,
-            live,
-            ...(replacesProjectIcon ? { projectIconReplacement: selectionCheckbox } : {}),
-          },
-          theme,
-          m,
-        )
+        <>
+          {(usesCustomLayout ? threadCardLines : defaultThreadCard)(
+            {
+              thread,
+              wokeAt: item.item.wokeAt,
+              pinned: item.item.pinned,
+              hasQueuedMessages: item.hasQueuedMessages,
+              timeLabel: item.timeLabel,
+              context,
+              tone,
+              live,
+              ...(replacesProjectIcon ? { projectIconReplacement: selectionCheckbox } : {}),
+            },
+            theme,
+            m,
+          )}
+          {snoozedRow && item.snoozeWakeLabelText ? (
+            <Text fontSize={12} color={tone.muted}>
+              {item.snoozeWakeLabelText}
+            </Text>
+          ) : null}
+        </>
       )
     ) : (
       <View

@@ -10,6 +10,7 @@ import {
   type StoredSidebarRowLayout,
 } from "@t3tools/shared/sidebarRowLayout";
 import type { ServerSettings } from "@t3tools/contracts/settings";
+import { fileBasename } from "@t3tools/shared/path";
 import { msg } from "gt-i18n";
 
 export type {
@@ -77,13 +78,13 @@ function parseToken(stored: string): Omit<SidebarRowToken, "key"> | null {
   };
 }
 
-/** Mobile's thread list keeps its two-line look until someone edits the layout. */
+/** Show both the checkout folder and computer without needing a project icon. */
 export const MOBILE_DEFAULT_STORED_LAYOUT: DefaultStoredSidebarRowLayout = {
-  top: ["projectIcon", "title:wrap", "time"],
+  top: ["title:wrap", "time"],
   middle: [],
-  bottom: ["environment:wide", "spacer", "pullRequest", "agents"],
-  hidden: ["projectName", "branch:wide", "terminals", "subagents", "issues"],
-  keep: ["middle", "bottom"],
+  bottom: ["projectName:folder", "environment:wide", "spacer", "pullRequest", "agents"],
+  hidden: ["projectIcon", "branch:wide", "terminals", "subagents", "issues"],
+  keep: [],
 };
 
 export function resolveSidebarRowLayout(
@@ -332,4 +333,148 @@ export function newestAgentSidebarRowLayout(
  */
 export function sidebarRowLayoutEditedAt(localSetAt: string, now: string): string {
   return localSetAt > now ? localSetAt : now;
+}
+
+/** The project root stays distinct from a renamed project or a grouped repository label. */
+export function threadRowProjectLabel(
+  form: SidebarRowItemForm | null,
+  root: string | null | undefined,
+  displayName: string | null,
+) {
+  return form === "folder" && root ? fileBasename(root) : displayName;
+}
+
+export const THREAD_DETAIL_SWITCHES = [
+  { id: "environment", label: msg("Computer") },
+  { id: "projectName", label: msg("Project folder") },
+  { id: "projectIcon", label: msg("Project icon") },
+  { id: "pullRequest", label: msg("PR number") },
+  { id: "agents", label: msg("Provider icon") },
+  { id: "folderFirst", label: msg("Folder first") },
+  { id: "above", label: msg("Location above title") },
+  { id: "stacked", label: msg("Separate lines") },
+] as const;
+
+type Detail = (typeof THREAD_DETAIL_SWITCHES)[number]["id"];
+
+/** Read switches from the editor's actual lanes, including layouts supplied by an agent. */
+export function threadRowDetails(layout: SidebarRowLayout) {
+  const visible = [...layout.top, ...layout.middle, ...layout.bottom];
+  const index = (id: SidebarRowItemId) => visible.findIndex((item) => item.id === id);
+  const folder = index("projectName");
+  const computer = index("environment");
+  const projectName = visible[folder]?.form === "folder";
+  const environment = visible[computer]?.form === "wide";
+  const both = projectName && environment;
+  const either = projectName || environment;
+  return {
+    projectName,
+    environment,
+    projectIcon: index("projectIcon") >= 0,
+    pullRequest: index("pullRequest") >= 0,
+    agents: index("agents") >= 0,
+    folderFirst: both ? folder < computer : null,
+    above: either ? (projectName ? folder : computer) < index("title") : null,
+    stacked: both
+      ? findSidebarRowToken(layout, "projectName")?.line !==
+        findSidebarRowToken(layout, "environment")?.line
+      : null,
+  };
+}
+
+/** Slim and folder rows need the configured card when they contain optional details. */
+export function mobileThreadRowNeedsCard(layout: SidebarRowLayout) {
+  return SIDEBAR_ROW_LINES.some(
+    (line) =>
+      line !== "hidden" &&
+      layout[line].some(
+        ({ id }) =>
+          id === "environment" ||
+          id === "projectName" ||
+          id === "projectIcon" ||
+          id === "pullRequest" ||
+          id === "agents",
+      ),
+  );
+}
+
+/** Apply a quick edit to the same persisted layout as drag and drop. */
+export function setThreadRowDetail(
+  layout: SidebarRowLayout,
+  id: Detail,
+  value: boolean,
+): SidebarRowLayout {
+  const state = threadRowDetails(layout);
+  if (state[id] === null || state[id] === value) return layout;
+  if (id === "projectIcon" || id === "agents" || id === "pullRequest") {
+    if (!value) return withoutSidebarRowItem(layout, id);
+    if (id === "projectIcon") {
+      const title = findSidebarRowToken(layout, "title")!;
+      return moveSidebarRowToken(layout, id, title.line, title.index);
+    }
+    const provider = findSidebarRowToken(layout, "agents");
+    return moveSidebarRowToken(
+      layout,
+      id,
+      "bottom",
+      id === "pullRequest" && provider?.line === "bottom" ? provider.index : layout.bottom.length,
+    );
+  }
+  if (id === "projectName" || id === "environment") {
+    if (!value) return withoutSidebarRowItem(layout, id);
+    const next = setSidebarRowTokenForm(layout, id, id === "projectName" ? "folder" : "wide");
+    if (findSidebarRowToken(layout, id)?.line !== "hidden") return next;
+    const other = findSidebarRowToken(next, id === "projectName" ? "environment" : "projectName");
+    if (other && other.line !== "hidden") {
+      return moveSidebarRowToken(
+        next,
+        id,
+        other.line,
+        other.index + (id === "environment" ? 1 : 0),
+      );
+    }
+    return moveSidebarRowToken(
+      next,
+      id,
+      layout.top.some((t) => t.id === "title") ? "bottom" : "top",
+      0,
+    );
+  }
+  if (id === "folderFirst") {
+    const folder = findSidebarRowToken(layout, "projectName")!;
+    const computer = findSidebarRowToken(layout, "environment")!;
+    const next = mapLines(layout, (tokens) => [...tokens]);
+    next[folder.line][folder.index] = computer.token;
+    next[computer.line][computer.index] = folder.token;
+    return next;
+  }
+  const folderFirst = state.folderFirst;
+  const above = id === "above" ? value : state.above;
+  const stacked = id === "stacked" ? value : state.stacked;
+  const first = folderFirst === false ? "environment" : "projectName";
+  const second = first === "environment" ? "projectName" : "environment";
+  const next = mapLines(layout, (tokens) =>
+    tokens.filter(
+      (t) =>
+        t.id !== "title" &&
+        !(t.id === "projectName" && state.projectName) &&
+        !(t.id === "environment" && state.environment) &&
+        !(t.id === "projectIcon" && state.projectIcon),
+    ),
+  );
+  const title = findSidebarRowToken(layout, "title")!.token;
+  const icon = findSidebarRowToken(layout, "projectIcon")?.token;
+  next[above ? "bottom" : "top"].unshift(...(state.projectIcon && icon ? [icon] : []), title);
+  for (const key of [second, first] as const) {
+    if (!state[key]) continue;
+    const line = above
+      ? stacked && key === second
+        ? "middle"
+        : "top"
+      : stacked && key === first
+        ? "middle"
+        : "bottom";
+    next[line].unshift(findSidebarRowToken(layout, key)!.token);
+  }
+  return next;
 }

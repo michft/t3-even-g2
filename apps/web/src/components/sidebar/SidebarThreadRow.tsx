@@ -161,6 +161,7 @@ import {
   resolveSidebarRowLines,
   sidebarRowItemFlexClassName,
   type SidebarRowItemId,
+  threadRowProjectLabel,
   type SidebarRowLayout,
   type SidebarRowLine,
   type SidebarRowToken,
@@ -1671,18 +1672,24 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     switch (token.id) {
       case "projectIcon":
         return projectFavicon;
-      case "projectName":
-        return props.projectDisplayName ? (
+      case "projectName": {
+        const name = threadRowProjectLabel(
+          token.form,
+          props.project?.workspaceRoot,
+          props.projectDisplayName,
+        );
+        return name ? (
           <span
             className={cn(
               "truncate font-normal text-secondary-label text-xs",
               sidebarRowItemFlexClassName(token, titleStretches),
             )}
-            dir={textDirection(props.projectDisplayName)}
+            dir={textDirection(name)}
           >
-            {props.projectDisplayName}
+            {name}
           </span>
         ) : null;
+      }
       case "environment":
         if (props.environmentLabel === null) return null;
         return token.form === "compact" ? (

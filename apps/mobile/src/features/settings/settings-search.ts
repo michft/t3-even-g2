@@ -77,6 +77,9 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`final answers only`,
   ],
   SettingsThreadRows: [
+    msg("Thread details"),
+    msg("Computer"),
+    msg("Project folder"),
     msg("Swipe actions"),
     msg("Full swipe"),
     msg({ context: "settings search keyword" })`thread list`,

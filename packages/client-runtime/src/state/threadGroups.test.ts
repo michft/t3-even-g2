@@ -1,7 +1,17 @@
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
-import { createThreadGroupDestinationsCache, threadGroupDestinations } from "./threadGroups.ts";
+import {
+  MOBILE_DEFAULT_STORED_LAYOUT,
+  resolveSidebarRowLayout,
+  setThreadRowDetail,
+  threadRowDetails,
+} from "../threadRowLayout.ts";
+import {
+  createThreadGroupDestinationsCache,
+  threadGroupDestinations,
+  threadGroupRowLayout,
+} from "./threadGroups.ts";
 
 describe("threadGroupDestinations", () => {
   it("offers a new thread only where one can start, and names machines when they differ", () => {
@@ -68,4 +78,26 @@ describe("threadGroupDestinations", () => {
     // Archived members offer no destination.
     expect(read({ ...options, threads: [member("A", "web", "2026-01-01")] })("A")).toEqual([]);
   });
+});
+
+it("keeps hidden details off when grouped threads span computers and projects", () => {
+  const differences = {
+    environment: true,
+    model: true,
+    project: true,
+    pullRequest: true,
+    multiline: true,
+    layout: resolveSidebarRowLayout({
+      top: ["projectIcon", "title", "pullRequest"],
+      bottom: ["environment:wide", "agents"],
+    }),
+  };
+  const initial = resolveSidebarRowLayout({}, MOBILE_DEFAULT_STORED_LAYOUT);
+  let layout = initial;
+  for (const id of ["environment", "projectName", "pullRequest", "agents"] as const) {
+    layout = setThreadRowDetail(layout, id, false);
+    expect(threadRowDetails(threadGroupRowLayout(differences, layout))).toEqual(
+      threadRowDetails(layout),
+    );
+  }
 });
