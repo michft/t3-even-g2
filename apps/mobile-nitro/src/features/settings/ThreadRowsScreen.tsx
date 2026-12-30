@@ -18,6 +18,9 @@ import {
   resolveSidebarRowLayout,
   setSidebarRowLineKept,
   setSidebarRowTokenForm,
+  THREAD_DETAIL_SWITCHES,
+  setThreadRowDetail,
+  threadRowDetails,
   SIDEBAR_ROW_ITEMS,
   sidebarRowItemForms,
   sidebarRowLayoutEditedAt,
@@ -48,7 +51,7 @@ import { MenuChevron, MenuOverlay, type MenuItem } from "../../ui/MenuButton.tsx
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { threadCardLines } from "../home/ThreadListRow.tsx";
-import { SettingsPage } from "./controls.tsx";
+import { SettingsPage, ToggleRow } from "./controls.tsx";
 
 const SAMPLE_ENVIRONMENT_ID = EnvironmentId.make("thread-rows-sample");
 const FALLBACK_PROVIDER_INSTANCE_ID = ProviderInstanceId.make("codex");
@@ -77,6 +80,10 @@ const SKETCH_LINE_SLOTS = [
 
 function formLabel(form: SidebarRowItemForm, m: MessageResolver): string {
   switch (form) {
+    case "name":
+      return m(msg("Project name"));
+    case "folder":
+      return m(msg("Project folder"));
     case "truncate":
       return m(msg("One line"));
     case "wrap":
@@ -208,6 +215,7 @@ export function ThreadRowsScreen() {
   const layout = resolveSidebarRowLayout(preferences.threadRowLayout, MOBILE_DEFAULT_STORED_LAYOUT);
   const rowLayout = withoutSidebarRowItem(layout, "terminals");
   const isDefault = isDefaultSidebarRowLayout(layout, MOBILE_DEFAULT_STORED_LAYOUT);
+  const details = threadRowDetails(layout);
   const sameHeight = layout.keepLines.length > 0;
 
   const edit = (change: (current: SidebarRowLayout) => SidebarRowLayout) => {
@@ -440,11 +448,8 @@ export function ThreadRowsScreen() {
                       project: sample.project,
                       projectDisplayName: sample.project.title,
                       projectIconFallbacks: undefined,
-                      environmentLabel: showsEnvironments
-                        ? sample.remote
-                          ? remoteLabel
-                          : localLabel
-                        : null,
+                      environmentLabel:
+                        showsEnvironments && sample.remote ? remoteLabel : localLabel,
                       machine: showsEnvironments && sample.remote ? "laptop" : localMachine,
                       providers: previewProviders,
                       providerInstance: resolveThreadProviderInstance(
@@ -466,6 +471,16 @@ export function ThreadRowsScreen() {
           })}
         </GroupedSection>
       </View>
+      <GroupedSection title={m(msg("Thread details"))}>
+        {THREAD_DETAIL_SWITCHES.map(({ id, label }) => (
+          <ToggleRow
+            key={id}
+            title={m(label)}
+            value={details[id]}
+            onChange={(value) => edit((current) => setThreadRowDetail(current, id, value))}
+          />
+        ))}
+      </GroupedSection>
       {belowFoldReady ? (
         <>
           <GroupedSection

@@ -2,6 +2,7 @@ import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { ThreadRowProviderInstance } from "@t3tools/client-runtime/state/thread-provider-instance";
 import {
+  threadRowProjectLabel,
   resolveSidebarRowLines,
   type SidebarRowLayout,
   type SidebarRowToken,
@@ -291,8 +292,28 @@ export function renderThreadRowToken(
             : { fallbackProjects: content.projectIconFallbacks })}
         />
       );
-    case "projectName":
-      if (!content.projectDisplayName) return null;
+    case "projectName": {
+      const name = threadRowProjectLabel(
+        token.form,
+        content.project?.workspaceRoot,
+        content.projectDisplayName,
+      );
+      if (!name) return null;
+      if (token.form === "folder")
+        return (
+          <View layout={INLINE_ROW_LAYOUT}>
+            <Icon name="folder" size={13} color={foreground} opacity={opacity} />
+            <Text
+              fontSize={14}
+              fontWeight="medium"
+              color={foreground}
+              layout={FLEX_SHRINK_LAYOUT}
+              style={dimStyle}
+            >
+              {name}
+            </Text>
+          </View>
+        );
       return (
         <Text
           fontSize={13}
@@ -303,9 +324,10 @@ export function renderThreadRowToken(
           ellipsizeMode="tail"
           style={dimStyle}
         >
-          {content.projectDisplayName}
+          {name}
         </Text>
       );
+    }
     case "environment": {
       if (content.environmentLabel === null) return null;
       const iconName = content.environmentMachine
@@ -320,10 +342,7 @@ export function renderThreadRowToken(
           <Text
             fontSize={13}
             lineHeight={METADATA_LINE_HEIGHT}
-            color={tertiary}
-            numberOfLines={1}
-            iosRenderer="core-text"
-            ellipsizeMode="tail"
+            color={foreground}
             layout={FLEX_SHRINK_LAYOUT}
             style={dimStyle}
           >
@@ -497,21 +516,12 @@ export function ThreadRowLines(props: {
     nodes.set(token, node);
     return node;
   };
-  // A failed run's error takes the line under the title, even when that line would fold. It
-  // replaces the line's text items and keeps its badges.
-  const errorLine = props.error ? (titleLine === "bottom" ? "middle" : "bottom") : null;
-  const resolvedLines = resolveSidebarRowLines({
+  const lines = resolveSidebarRowLines({
     lines: layout,
     titleLine,
-    keepLines: errorLine ? [...layout.keepLines, errorLine] : layout.keepLines,
+    keepLines: layout.keepLines,
     hasContent: (token) => itemNode(token) !== null,
   });
-  const lines =
-    errorLine && resolvedLines[errorLine] === null
-      ? { ...resolvedLines, [errorLine]: [] }
-      : resolvedLines;
-
-  // The time ends the top line by default and then sits in the trailing slot, after the icons.
   const slotTime = layout.top.at(-1)?.id === "time" ? layout.top.at(-1) : undefined;
   // A hidden time leaves the status in the trailing slot, so a status is never lost.
   const timeShown = VISIBLE_ROW_LINES.some((line) =>
@@ -577,27 +587,7 @@ export function ThreadRowLines(props: {
                 hasLeadingProjectIcon && lineIndex > titleLineIndex,
               )}
             >
-              {line === errorLine && props.error ? (
-                <>
-                  <Text
-                    fontSize={13}
-                    lineHeight={METADATA_LINE_HEIGHT}
-                    color={props.error.color}
-                    numberOfLines={1}
-                    iosRenderer="core-text"
-                    ellipsizeMode="tail"
-                    layout={FLEX_GROW_LAYOUT}
-                  >
-                    {props.error.text}
-                  </Text>
-                  {renderItems(
-                    shown.filter((token) => !isTextItem(token) && token.id !== "spacer"),
-                    isTitleLine,
-                  )}
-                </>
-              ) : (
-                renderItems(shown, isTitleLine)
-              )}
+              {renderItems(shown, isTitleLine)}
               {line === "top" && showsTopTrailing ? (
                 <View layout={isTitleLine ? TITLE_TRAILING_LAYOUT : METADATA_TRAILING_LAYOUT}>
                   {props.topTrailing}
@@ -609,6 +599,11 @@ export function ThreadRowLines(props: {
           </View>
         );
       })}
+      {props.error ? (
+        <Text fontSize={13} color={props.error.color} numberOfLines={1}>
+          {props.error.text}
+        </Text>
+      ) : null}
     </>
   );
 }

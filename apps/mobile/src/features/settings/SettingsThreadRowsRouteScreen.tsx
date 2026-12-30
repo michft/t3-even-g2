@@ -5,11 +5,15 @@ import {
   THREAD_SWIPE_ACTIONS,
 } from "@t3tools/client-runtime/state/thread-list";
 import { Menu } from "../../components/ui/Menu";
+import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { SettingsRow } from "./components/SettingsRow";
 import { useAtomValue } from "@effect/atom-react";
 import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import {
   MOBILE_DEFAULT_STORED_LAYOUT,
+  THREAD_DETAIL_SWITCHES,
+  setThreadRowDetail,
+  threadRowDetails,
   SIDEBAR_ROW_ITEMS,
   findSidebarRowToken,
   insertSidebarRowSpacer,
@@ -237,6 +241,7 @@ export function SettingsThreadRowsRouteScreen() {
   const [several, setSeveral] = useState<boolean | null>(null);
   const [seed, setSeed] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [compare, setCompare] = useState(false);
   const [previewNow] = useState(() => Date.now());
 
   const connectionList = Object.values(savedConnectionsById);
@@ -283,9 +288,13 @@ export function SettingsThreadRowsRouteScreen() {
     MOBILE_DEFAULT_STORED_LAYOUT,
   );
   // The thread list does not track terminals, so the preview leaves them out as the list does.
-  const rowLayout = withoutSidebarRowItem(layout, "terminals");
+  const rowLayout = withoutSidebarRowItem(
+    compare ? resolveSidebarRowLayout({}, MOBILE_DEFAULT_STORED_LAYOUT) : layout,
+    "terminals",
+  );
   // Each edit reads the newest saved layout, so quick changes never undo one another.
   const edit = (change: (current: SidebarRowLayout) => SidebarRowLayout) => {
+    setCompare(false);
     void save({
       transform: (current) => ({
         threadRowLayout: storedSidebarRowLayout(
@@ -298,6 +307,7 @@ export function SettingsThreadRowsRouteScreen() {
       }),
     });
   };
+  const details = threadRowDetails(layout);
   const sameHeight = layout.keepLines.length > 0;
   const formItem = formKey ? findSidebarRowToken(layout, formKey) : null;
   const formToken = formItem?.token;
@@ -307,7 +317,7 @@ export function SettingsThreadRowsRouteScreen() {
     );
 
   return (
-    <SettingsScreen title={gt`Thread rows`}>
+    <SettingsScreen title={gt`Thread details`}>
       <ScreenScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="gap-6 px-5 pt-4"
@@ -349,16 +359,16 @@ export function SettingsThreadRowsRouteScreen() {
                   accessibilityState={{ selected: active }}
                   onPress={() => setSeveral(value)}
                   className={cn(
-                    "flex-1 items-center rounded-full border px-3 py-1.5 active:opacity-70",
+                    "flex-1 items-center justify-center rounded-full border px-1 py-1.5 active:opacity-70",
                     active
                       ? "border-primary bg-grouped-card"
                       : "border-transparent bg-grouped-card/60",
                   )}
                 >
                   <Text
-                    numberOfLines={1}
+                    numberOfLines={2}
                     className={cn(
-                      "text-xs",
+                      "text-center text-xs",
                       active
                         ? "font-t3-bold text-foreground"
                         : "font-t3-medium text-foreground-muted",
@@ -375,7 +385,7 @@ export function SettingsThreadRowsRouteScreen() {
               nestedScrollEnabled
               scrollEnabled={!dragging}
               contentContainerStyle={Platform.OS === "android" ? { paddingVertical: 6 } : undefined}
-              style={{ maxHeight: 320 }}
+              style={{ maxHeight: 210 }}
               showsVerticalScrollIndicator
             >
               {samples.map((sample, index) => (
@@ -398,9 +408,7 @@ export function SettingsThreadRowsRouteScreen() {
                   projectIconFallbacks={undefined}
                   providers={previewProviders}
                   providerInstance={resolveThreadProviderInstance(previewProviders, sample.thread)}
-                  environmentLabel={
-                    showsEnvironments ? (sample.remote ? remoteLabel : localLabel) : null
-                  }
+                  environmentLabel={showsEnvironments && sample.remote ? remoteLabel : localLabel}
                   environmentMachine={showsEnvironments && sample.remote ? "laptop" : localMachine}
                   rowLayout={rowLayout}
                   selected={sample.thread.id === selectedId}
@@ -440,6 +448,37 @@ export function SettingsThreadRowsRouteScreen() {
             </ScrollView>
           </SettingsSection>
         </View>
+        <SettingsSection
+          separated
+          title={gt`Thread details`}
+          trailing={
+            <Pressable
+              accessibilityRole="button"
+              className="py-3 -my-3 px-2"
+              onPress={() => setCompare(!compare)}
+              disabled={isDefaultSidebarRowLayout(layout, MOBILE_DEFAULT_STORED_LAYOUT)}
+            >
+              <Text
+                className={cn(
+                  "text-sm text-primary-text",
+                  isDefaultSidebarRowLayout(layout, MOBILE_DEFAULT_STORED_LAYOUT) && "opacity-50",
+                )}
+              >
+                {compare ? gt`Show current` : gt`Preview default`}
+              </Text>
+            </Pressable>
+          }
+        >
+          {THREAD_DETAIL_SWITCHES.map(({ id, label }) => (
+            <SettingsSwitchRow
+              key={id}
+              label={m(label)}
+              value={details[id] === true}
+              disabled={!ready || details[id] === null}
+              onValueChange={(value) => edit((current) => setThreadRowDetail(current, id, value))}
+            />
+          ))}
+        </SettingsSection>
         <SettingsSection
           title={gt({ context: "arrangement of items in a thread row" })`Layout`}
           trailing={
@@ -501,6 +540,7 @@ export function SettingsThreadRowsRouteScreen() {
             fullWidth
             disabled={!ready || isDefaultSidebarRowLayout(layout, MOBILE_DEFAULT_STORED_LAYOUT)}
             onPress={() => {
+              setCompare(false);
               void save({
                 transform: (current) => ({
                   threadRowLayout: {},
@@ -583,7 +623,14 @@ export function SettingsThreadRowsRouteScreen() {
 }
 
 // Icon only comes first, as it is the reason to open the sheet.
-const FORM_ORDER: ReadonlyArray<SidebarRowItemForm> = ["compact", "wide", "truncate", "wrap"];
+const FORM_ORDER: ReadonlyArray<SidebarRowItemForm> = [
+  "compact",
+  "wide",
+  "truncate",
+  "wrap",
+  "name",
+  "folder",
+];
 
 /** Icon only keeps a name, such as a computer's, off the thread list; Title can wrap or not. */
 function ItemFormSheet(props: {
@@ -601,6 +648,10 @@ function ItemFormSheet(props: {
   const forms = FORM_ORDER.filter((form) => sidebarRowItemForms(props.token.id).includes(form));
   const formLabel = (form: SidebarRowItemForm) => {
     switch (form) {
+      case "name":
+        return gt`Project name`;
+      case "folder":
+        return gt`Project folder`;
       case "compact":
         return gt`Icon only`;
       case "wide":

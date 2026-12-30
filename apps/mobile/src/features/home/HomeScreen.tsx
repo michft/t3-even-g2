@@ -797,11 +797,7 @@ export function HomeScreen(props: HomeScreenProps) {
           project={projectByKey.get(pendingScopeKey) ?? null}
           projectDisplayName={projectDisplayNameByKey.get(pendingScopeKey) ?? null}
           projectIconFallbacks={projectIconFallbacksByKey.get(pendingScopeKey)}
-          environmentLabel={
-            environmentLabelsById.size > 1
-              ? (environmentLabelsById.get(item.pendingTask.environmentId) ?? null)
-              : null
-          }
+          environmentLabel={environmentLabelsById.get(item.pendingTask.environmentId) ?? null}
           environmentMachine={machineByEnvironmentId.get(item.pendingTask.environmentId)}
           environmentColor={environmentColorByEnvironmentId.get(item.pendingTask.environmentId)}
           showPendingDivider={item.showPendingDivider}
@@ -947,11 +943,7 @@ export function HomeScreen(props: HomeScreenProps) {
         )}
         providerInstance={resolveProviderInstance(thread)}
         providers={providersByEnvironmentId.get(thread.environmentId)}
-        environmentLabel={
-          environmentLabelsById.size > 1
-            ? (environmentLabelsById.get(thread.environmentId) ?? null)
-            : null
-        }
+        environmentLabel={environmentLabelsById.get(thread.environmentId) ?? null}
         environmentMachine={machineByEnvironmentId.get(thread.environmentId)}
         environmentColor={environmentColorByEnvironmentId.get(thread.environmentId)}
         environmentAccent={environmentAccentByEnvironmentId.get(thread.environmentId)}

@@ -14,6 +14,26 @@ Customize T3 Code's theme, light/dark appearance, math rendering, motion, and cu
 
 To replace the desktop interface with your own build or try live edits, see [Custom frontends on desktop](./custom-frontends.md).
 
+## Thread details
+
+On iPhone, iPad and Android, open **Settings → Appearance → Thread details**.
+You can also open **Thread rows** directly in Settings. On web and desktop,
+open **Settings → Appearance → Sidebar thread rows**.
+
+New mobile layouts show the title first, then the project folder and computer.
+For example, a thread in `~/src/even-g2` on `Studio Mac` shows **even-g2**
+and **Studio Mac** even when you have only one connected computer. The folder
+comes from the project root. A custom project name can differ from that folder.
+
+Use the switches under the preview to choose what to show. Turn on
+**Location above title** to scan by location or **Separate lines** for long
+names. You can hide the project icon, PR number or provider icon independently.
+The samples update as you change the switches. Changes apply to this device
+and use the same layout as the detailed editor below.
+
+Existing custom layouts stay in place. On mobile, choose **Reset to default**
+to restore the title-first layout with both labels and no project icon.
+
 ## Thread origin colors
 
 On mobile, including iPad and the G2 iPhone client, each thread uses its server's

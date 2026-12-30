@@ -13,7 +13,8 @@ recovery, and exportable native diagnostics.
 
 Threads are tinted by the server they come from, with a device-local Tint,
 Solid, or Off choice. On iPhone and iPad, thread rows also show a per-repository
-color. See [thread origin colors](docs/user/appearance.md#thread-origin-colors).
+color. Show the computer and project folder on each row in
+[Thread details](docs/user/appearance.md#thread-details). See [thread origin colors](docs/user/appearance.md#thread-origin-colors).
 
 ## Planned for T3 Mobile
 

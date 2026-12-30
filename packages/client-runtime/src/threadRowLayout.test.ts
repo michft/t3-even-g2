@@ -2,6 +2,9 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   insertSidebarRowSpacer,
+  threadRowProjectLabel,
+  threadRowDetails,
+  setThreadRowDetail,
   MOBILE_DEFAULT_STORED_LAYOUT,
   moveSidebarRowToken,
   newestAgentSidebarRowLayout,
@@ -105,4 +108,56 @@ it("takes the newest agent set across servers, and none older than a local edit"
   });
   expect(newestAgentSidebarRowLayout(configs, "2026-11-29")).toBeNull();
   expect(newestAgentSidebarRowLayout([config("")], "")).toBeNull();
+});
+
+describe("thread details", () => {
+  it("shows the directory independently of a renamed project, including Windows roots", () => {
+    expect(threadRowProjectLabel("folder", "/code/app/", "Client")).toBe("app");
+    expect(threadRowProjectLabel("folder", "C:\\code\\app\\", "Client")).toBe("app");
+    expect(threadRowProjectLabel("name", "/code/app", "Client")).toBe("Client");
+    expect(threadRowProjectLabel("folder", null, null)).toBeNull();
+  });
+  it("keeps title, folder and computer readable and preserves advanced choices across edits", () => {
+    const defaults = MOBILE_DEFAULT_STORED_LAYOUT;
+    const initial = resolveSidebarRowLayout({}, defaults);
+    expect(ids(initial.top)).toEqual(["title", "time"]);
+    expect(ids(initial.bottom)).toEqual([
+      "projectName",
+      "environment",
+      "spacer",
+      "pullRequest",
+      "agents",
+    ]);
+    expect(threadRowDetails(initial)).toMatchObject({
+      projectName: true,
+      environment: true,
+      projectIcon: false,
+      folderFirst: true,
+      above: false,
+      stacked: false,
+    });
+    let row = moveSidebarRowToken(initial, "branch", "bottom", 2);
+    for (const id of [
+      "above",
+      "stacked",
+      "folderFirst",
+      "projectIcon",
+      "pullRequest",
+      "agents",
+      "environment",
+      "projectName",
+      "environment",
+      "projectName",
+    ] as const) {
+      const on = !threadRowDetails(row)[id];
+      row = resolveSidebarRowLayout(
+        storedSidebarRowLayout(setThreadRowDetail(row, id, on), defaults),
+        defaults,
+      );
+      expect(threadRowDetails(row)[id]).toBe(on);
+      expect(ids(row.bottom)).toContain("branch");
+      expect(ids(row.top)).not.toEqual([]);
+    }
+    expect(ids(row.bottom)?.slice(0, 2)).toEqual(["projectName", "environment"]);
+  });
 });
