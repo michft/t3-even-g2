@@ -7,7 +7,12 @@ import {
   type UsageSummary,
 } from "@t3tools/contracts/usage";
 import { withoutUsageProviders } from "./usage.ts";
-import { mergeUsage, type EnvironmentUsage, type MergedUsage } from "@t3tools/shared/usageMerge";
+import {
+  mergeUsage,
+  type DailyTotals,
+  type EnvironmentUsage,
+  type MergedUsage,
+} from "@t3tools/shared/usageMerge";
 
 /** One environment's answer for a usage window, as a usage page lists it. */
 export interface EnvironmentUsageStatus {
@@ -64,4 +69,36 @@ export function selectEnvironmentUsage(
     selectedEnvironments,
     merged: mergeAnsweredUsage(withoutUsageProviders(selectedEnvironments, hiddenProviders)),
   };
+}
+
+/** Group long charts into seven-day intervals, including empty dates and the final partial week. */
+export function usageChartSeries(days: readonly string[], daily: readonly DailyTotals[]) {
+  const ends = new Map<string, string>();
+  if (days.length <= 90) return { days, daily, ends };
+
+  const byDay = new Map(daily.map((entry) => [entry.day, entry]));
+  const weeks: DailyTotals[] = [];
+  for (let start = 0; start < days.length; start += 7) {
+    const dates = days.slice(start, start + 7);
+    const day = dates[0]!;
+    ends.set(day, dates[dates.length - 1]!);
+    const byProvider = new Map<UsageProviderKind, { costUsd: number; totalTokens: number }>();
+    let costUsd = 0;
+    let totalTokens = 0;
+    for (const date of dates) {
+      const entry = byDay.get(date);
+      if (!entry) continue;
+      costUsd += entry.costUsd;
+      totalTokens += entry.totalTokens;
+      for (const [provider, value] of entry.byProvider) {
+        const previous = byProvider.get(provider);
+        byProvider.set(provider, {
+          costUsd: (previous?.costUsd ?? 0) + value.costUsd,
+          totalTokens: (previous?.totalTokens ?? 0) + value.totalTokens,
+        });
+      }
+    }
+    weeks.push({ day, costUsd, totalTokens, byProvider });
+  }
+  return { days: weeks.map((week) => week.day), daily: weeks, ends };
 }

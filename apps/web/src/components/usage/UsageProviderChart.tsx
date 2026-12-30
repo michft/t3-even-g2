@@ -1,3 +1,4 @@
+import { usageChartSeries } from "@t3tools/client-runtime/state/usage-selection";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import type { UsageProviderKind } from "@t3tools/contracts/usage";
 import { T, useGT, useLocale, useMessages } from "gt-react";
@@ -433,8 +434,10 @@ export function UsageProviderChart({
   const gt = useGT();
   const locale = useLocale();
   const m = useMessages();
-  const periods = resolution === "hour" ? hours : days;
-  const totals: readonly (DailyTotals | HourlyTotals)[] = resolution === "hour" ? hourly : daily;
+  const series = usageChartSeries(resolution === "hour" ? [] : days, daily);
+  const periods = resolution === "hour" ? hours : series.days;
+  const totals: readonly (DailyTotals | HourlyTotals)[] =
+    resolution === "hour" ? hourly : series.daily;
   const byPeriod = new Map(
     totals.map((entry) => ["hourStart" in entry ? entry.hourStart : entry.day, entry]),
   );
@@ -455,10 +458,13 @@ export function UsageProviderChart({
     resolution === "hour"
       ? formatHourShort(period, timeZone, hour12, locale)
       : formatDayShort(period, locale);
-  const formatTooltipPeriod = (period: string) =>
-    resolution === "hour" && referenceTime !== undefined
+  const formatTooltipPeriod = (period: string) => {
+    const end = series.ends.get(period);
+    if (end && end !== period) return `${formatPeriod(period)} – ${formatPeriod(end)}`;
+    return resolution === "hour" && referenceTime !== undefined
       ? formatRelativeHourShort(period, referenceTime, timeZone, hour12, m, locale)
       : formatPeriod(period);
+  };
 
   return (
     <div className="flex flex-col gap-1">
@@ -539,7 +545,7 @@ export function UsageProviderChart({
         <span>
           {periods[periods.length - 1] === undefined
             ? ""
-            : formatPeriod(periods[periods.length - 1] ?? "")}
+            : formatPeriod((series.ends.size ? days : periods).at(-1) ?? "")}
         </span>
       </div>
 
@@ -552,13 +558,19 @@ export function UsageProviderChart({
               ? metric === "tokens"
                 ? gt`Hourly processed tokens by provider`
                 : gt`Hourly cost by provider`
-              : metric === "tokens"
-                ? gt`Daily processed tokens by provider`
-                : gt`Daily cost by provider`}
+              : series.ends.size > 0
+                ? metric === "tokens"
+                  ? gt`Weekly processed tokens by provider`
+                  : gt`Weekly cost by provider`
+                : metric === "tokens"
+                  ? gt`Daily processed tokens by provider`
+                  : gt`Daily cost by provider`}
           </caption>
           <thead>
             <tr>
-              <th scope="col">{resolution === "hour" ? gt`Hour` : gt`Day`}</th>
+              <th scope="col">
+                {resolution === "hour" ? gt`Hour` : series.ends.size > 0 ? gt`Week` : gt`Day`}
+              </th>
               {providers.map((provider) => (
                 <th key={provider} scope="col">
                   {PROVIDER_PRESENTATION[provider].label}

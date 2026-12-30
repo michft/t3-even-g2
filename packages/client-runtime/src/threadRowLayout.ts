@@ -80,7 +80,7 @@ function parseToken(stored: string): Omit<SidebarRowToken, "key"> | null {
 
 /** Show both the checkout folder and computer without needing a project icon. */
 export const MOBILE_DEFAULT_STORED_LAYOUT: DefaultStoredSidebarRowLayout = {
-  top: ["title:wrap", "time"],
+  top: ["title:truncate", "time"],
   middle: [],
   bottom: ["projectName:folder", "environment:wide", "spacer", "pullRequest", "agents"],
   hidden: ["projectIcon", "branch:wide", "terminals", "subagents", "issues"],

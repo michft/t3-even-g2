@@ -184,7 +184,6 @@ export function PendingTaskRow(props: {
   const handleAction = (id: string): Promise<boolean> =>
     id === "retry" && failed ? retryQueuedChat(task.messageId) : confirmDelete(task);
 
-  const titleInset = project === null ? 0 : PROJECT_ICON_SIZE + 8;
   const row = (
     <Pressable
       onPress={() => void openPendingTask(task, props.environmentLabel)}
@@ -200,7 +199,7 @@ export function PendingTaskRow(props: {
       >
         <View layout={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
           {project === null ? null : (
-            <View layout={{ height: TITLE_LINE_HEIGHT, justifyContent: "center" }}>
+            <View layout={{ height: TITLE_LINE_HEIGHT, justifyContent: "center", marginRight: -4 }}>
               <ProjectFavicon
                 environmentId={task.environmentId}
                 projectTitle={project.title}
@@ -244,7 +243,7 @@ export function PendingTaskRow(props: {
           fontSize={13}
           color={failed ? theme.danger : tone.tertiary}
           numberOfLines={failed ? 2 : 1}
-          layout={{ marginTop: 4, marginLeft: titleInset }}
+          layout={{ marginTop: 4 }}
         >
           {isDraft ? m(msg("Draft")) : (task.failure ?? m(msg("Sends on reconnect")))}
         </Text>
@@ -252,7 +251,6 @@ export function PendingTaskRow(props: {
           <View
             layout={{
               marginTop: 4,
-              marginLeft: titleInset,
               flexDirection: "row",
               alignItems: "center",
               gap: 4,

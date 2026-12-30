@@ -82,7 +82,6 @@ export function threadListRowAccessibilityLabel(
   },
   resolve: MessageResolver = mSource,
 ): string {
-  // Mirrors the row's meta line: a card shows Woke, else its status, else the time.
   const meta =
     input.variant === "slim"
       ? (input.snoozeWakeLabel ?? input.timeLabel)
@@ -93,6 +92,7 @@ export function threadListRowAccessibilityLabel(
   return [
     input.title,
     meta,
+    input.variant !== "slim" ? input.snoozeWakeLabel : null,
     input.providerNameLabel,
     input.hasQueuedMessages ? resolve(msg("messages queued to send")) : null,
     input.regeneratingTitle ? resolve(msg("regenerating title")) : null,

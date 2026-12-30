@@ -1,3 +1,5 @@
+import { usageChartSeries } from "@t3tools/client-runtime/state/usage-selection";
+import { MenuOverlay, MenuChevron } from "../../ui/MenuButton.tsx";
 import { useAtomValue } from "@effect/atom-react";
 import { toggleUsageProvider } from "@t3tools/client-runtime/state/usage";
 import { usageProgress } from "@t3tools/client-runtime/state/usage-progress";
@@ -77,6 +79,8 @@ const WINDOW_OPTIONS = [
   { value: 7, label: msg({ context: "short label for the past 7 days" })`7d` },
   { value: 30, label: msg({ context: "short label for the past 30 days" })`30d` },
   { value: 90, label: msg({ context: "short label for the past 90 days" })`90d` },
+  { value: 180, label: msg({ context: "short label for the past 180 days" })`180d` },
+  { value: 365, label: msg({ context: "short label for the past 365 days" })`365d` },
 ] as const;
 
 const CHART_HEIGHT = 156;
@@ -214,6 +218,8 @@ export function UsageScreen() {
       }))
     : merged.daily;
 
+  const series = usageChartSeries(chartDays, chartTotals);
+  const periodLabel = windowOptions.find((option) => option.value === windowDays)?.label ?? "";
   const showEnvironmentFilter = environments.length > 1 || selectedEnvironmentIds !== null;
   const selectEnvironment = (id: EnvironmentId | null) =>
     setSelectedEnvironmentIds((selected) =>
@@ -357,12 +363,31 @@ export function UsageScreen() {
     add(
       "window",
       <View layout={{ paddingTop: 10, paddingBottom: 12 }}>
-        <SegmentedControl
-          options={windowOptions}
-          selected={windowDays}
-          onSelect={selectWindow}
-          compact
-        />
+        <View
+          layout={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: 44,
+            gap: 8,
+          }}
+          style={{ background: theme.groupedCard, cornerRadius: 22 }}
+        >
+          <Text fontSize={15} color={theme.foreground}>
+            {periodLabel}
+          </Text>
+          <MenuChevron />
+          <MenuOverlay
+            accessibilityTitle={periodLabel}
+            items={windowOptions.map((option) => ({
+              id: String(option.value),
+              title: option.label,
+              group: "period",
+              on: option.value === windowDays,
+            }))}
+            onSelect={(id) => selectWindow(Number(id))}
+          />
+        </View>
       </View>,
     );
     if (!hiddenProviders.has("codex")) {
@@ -428,8 +453,7 @@ export function UsageScreen() {
         dim(
           <ChartCard
             merged={merged}
-            days={chartDays}
-            daily={chartTotals}
+            {...series}
             metric={metric}
             isPast24Hours={isPast24Hours}
             sinceDay={window.sinceDay}
@@ -606,6 +630,7 @@ function UsageSummary(props: { readonly merged: MergedUsage; readonly metric: Us
 }
 
 function ChartCard(props: {
+  readonly ends: ReadonlyMap<string, string>;
   readonly merged: MergedUsage;
   readonly days: readonly string[];
   readonly daily: readonly DailyTotals[];
@@ -626,6 +651,12 @@ function ChartCard(props: {
       ? formatHourShort(props.days[index] ?? "", props.timeZone)
       : formatDayShort(day, locale);
 
+  const scrubLabel = (index: number, day: string) => {
+    const end = props.ends.get(day);
+    return end && end !== day
+      ? `${formatDayShort(day, locale)} – ${formatDayShort(end, locale)}`
+      : axisLabel(index, day);
+  };
   const chartDays = buildChartDays(props.days, props.daily, props.metric);
   const scrubbed =
     scrubIndex !== null && scrubIndex >= 0 && scrubIndex < chartDays.length
@@ -648,7 +679,7 @@ function ChartCard(props: {
                     : formatTokens(scrubbed.total, locale)}
                 </Text>
                 <Text fontSize={14} color={theme.secondary}>
-                  {axisLabel(scrubIndex!, scrubbed.day)}
+                  {scrubLabel(scrubIndex!, scrubbed.day)}
                 </Text>
               </View>
               <Text fontSize={14} color={theme.secondary} numberOfLines={1} iosRenderer="label">
@@ -701,6 +732,11 @@ function ChartCard(props: {
         <Text fontSize={12} color={theme.tertiary}>
           {axisLabel(0, props.sinceDay)}
         </Text>
+        {props.ends.size > 0 ? (
+          <Text fontSize={12} color={theme.tertiary}>
+            {m(msg("Weekly"))}
+          </Text>
+        ) : null}
         <Text fontSize={12} color={theme.tertiary}>
           {axisLabel(props.days.length - 1, props.untilDay)}
         </Text>

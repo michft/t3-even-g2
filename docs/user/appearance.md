@@ -20,7 +20,11 @@ On iPhone, iPad and Android, open **Settings → Appearance → Thread details**
 You can also open **Thread rows** directly in Settings. On web and desktop,
 open **Settings → Appearance → Sidebar thread rows**.
 
-New mobile layouts show the title first, then the project folder and computer.
+By default, mobile shows the title and time on one line, with the project
+folder and computer below. In **Snoozed**, the time counts down until the
+thread wakes. If the title is too long, choose **Thread title** → **Wrap to
+two lines** to see more of it.
+
 For example, a thread in `~/src/even-g2` on `Studio Mac` shows **even-g2**
 and **Studio Mac** even when you have only one connected computer. The folder
 comes from the project root. A custom project name can differ from that folder.
