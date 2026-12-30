@@ -32,6 +32,14 @@ const nativeChoiceQuestion = {
 } as const;
 
 describe("resolvePendingUserInputAnswer", () => {
+  it.each(["1, 2", "Orchestration-first, Node.js"])(
+    "enforces the maximum for typed choices %s",
+    (customAnswer) => {
+      const question = { ...singleSelectQuestion, multiSelect: true, maxSelections: 1 };
+      expect(resolvePendingUserInputAnswer(question, { customAnswer })).toBeNull();
+      expect(resolvePendingUserInputAnswer(question, { customAnswer: "2" })).toEqual(["Node.js"]);
+    },
+  );
   it("preserves exact editor text, including a deliberately cleared answer", () => {
     const question = { ...singleSelectQuestion, initialAnswer: "  Proposed message\n" };
     expect(resolvePendingUserInputAnswer(question, { customAnswer: question.initialAnswer })).toBe(

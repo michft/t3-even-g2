@@ -87,7 +87,10 @@ export function resolvePendingUserInputAnswer(
           ? (draft?.customAnswer ?? null)
           : normalizeDraftAnswer(draft?.customAnswer);
   if (Array.isArray(customAnswer)) {
-    return customAnswer.length >= (question.minSelections ?? 1) ? customAnswer : null;
+    return customAnswer.length >= (question.minSelections ?? 1) &&
+      customAnswer.length <= (question.maxSelections ?? Infinity)
+      ? customAnswer
+      : null;
   }
   if (customAnswer !== null && !selectionsRequired) {
     return customAnswer;
