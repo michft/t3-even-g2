@@ -40,7 +40,7 @@ const SHELF_LABELS = {
 
 // apps/mobile's sidebar pane: an 8 pt list gutter plus 0.75 rem (10.5 pt) of row padding.
 const SIDEBAR_EDGE_INSET = 18.5;
-export const SHELF_MIN_HEIGHT = 32;
+export const SHELF_MIN_HEIGHT = Platform.OS === "android" ? 48 : 44;
 
 /** apps/mobile's ThreadListShelfHeader: a label, the shelf's count, and a disclosure chevron. */
 export function ShelfHeader(props: {

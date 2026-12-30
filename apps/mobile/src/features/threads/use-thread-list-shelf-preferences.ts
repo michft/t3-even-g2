@@ -83,6 +83,7 @@ export function useThreadListShelfPreferences() {
     settledShelfExpanded,
     snoozedShelfExpanded,
     workingShelfEnabled,
+    showEmptyThreadSections: loaded && preferencesResult.value.showEmptyThreadSections !== false,
     workingShelfExpanded,
     boringSidebarEnabled,
     collapsedProjectFolderKeys,

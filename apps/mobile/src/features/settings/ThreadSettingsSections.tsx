@@ -1,5 +1,6 @@
 import { backgroundCompactionDescription } from "@t3tools/client-runtime/contract-labels";
 import { T, useGT, useMessages } from "gt-react-native";
+import { ListChoiceRow } from "../../components/ui/ListChoiceRow";
 import { Button } from "../../components/ui/Button";
 import { Notice } from "../../components/ui/Notice";
 import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
@@ -262,29 +263,74 @@ export function WorkingSectionSettings() {
   const gt = useGT();
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const preferences = useAtomValue(mobilePreferencesAtom);
-  const workingShelfEnabled =
-    AsyncResult.isSuccess(preferences) && preferences.value.workingShelfEnabled !== false;
+  if (!AsyncResult.isSuccess(preferences)) return null;
+  const prefs = preferences.value;
+  const grouped = prefs.boringSidebarEnabled === true;
+  const working = !grouped && prefs.workingShelfEnabled !== false;
 
   return (
-    <View className="gap-3">
-      <SettingsSection title={gt`Sidebar`}>
-        <SettingsSwitchRow
-          icon="bolt.circle"
-          label={gt`Working section`}
-          value={workingShelfEnabled}
-          onValueChange={(value) => {
-            void savePreferences({ workingShelfEnabled: value });
-          }}
-        />
-      </SettingsSection>
-      <Text className="px-2 text-sm text-foreground-muted">
-        <T>
-          Fold working and monitoring threads into a Working section. They return to the top of the
-          list when they need you. While this is on, active threads are ordered by time and cannot
-          be moved.
-        </T>
-      </Text>
-    </View>
+    <SettingsSection
+      separated
+      title={gt`Thread sections`}
+      footer={
+        grouped
+          ? gt`Turn off project folders to use the Working section.`
+          : gt`Tap a heading in the thread list to expand or collapse it. Your choices are saved on this device.`
+      }
+    >
+      <ListChoiceRow
+        multiple
+        label={gt`Boring sidebar (group by project)`}
+        selected={grouped}
+        onPress={() => void savePreferences({ boringSidebarEnabled: !grouped })}
+      />
+      <ListChoiceRow
+        multiple
+        label={gt`Working section`}
+        selected={working}
+        disabled={grouped}
+        onPress={() => void savePreferences({ workingShelfEnabled: !working })}
+      />
+      <ListChoiceRow
+        multiple
+        label={gt`Show empty sections`}
+        selected={prefs.showEmptyThreadSections !== false}
+        onPress={() =>
+          void savePreferences({ showEmptyThreadSections: prefs.showEmptyThreadSections === false })
+        }
+      />
+      <ListChoiceRow
+        multiple
+        label={gt`Expand Working`}
+        selected={working && prefs.threadListWorkingShelfExpanded === true}
+        disabled={!working}
+        onPress={() =>
+          void savePreferences({
+            threadListWorkingShelfExpanded: !prefs.threadListWorkingShelfExpanded,
+          })
+        }
+      />
+      <ListChoiceRow
+        multiple
+        label={gt`Expand Snoozed`}
+        selected={prefs.threadListSnoozedShelfExpanded === true}
+        onPress={() =>
+          void savePreferences({
+            threadListSnoozedShelfExpanded: !prefs.threadListSnoozedShelfExpanded,
+          })
+        }
+      />
+      <ListChoiceRow
+        multiple
+        label={gt`Expand Settled`}
+        selected={prefs.threadListSettledShelfExpanded === true}
+        onPress={() =>
+          void savePreferences({
+            threadListSettledShelfExpanded: !prefs.threadListSettledShelfExpanded,
+          })
+        }
+      />
+    </SettingsSection>
   );
 }
 

@@ -136,6 +136,38 @@ describe("buildThreadListItems", () => {
     );
   });
 
+  it("keeps empty section headings in a populated mobile list without swallowing adjacent rows", () => {
+    const input = {
+      threads: [active!, { ...settledOpen!, settledOverride: "settled" as const }],
+      environmentId: null,
+      searchQuery: "",
+      now: NOW,
+      workingShelfEnabled: true,
+      showEmptyThreadSections: true,
+      isWorking: () => false,
+    };
+    const rows = (options: Partial<typeof input> = {}) =>
+      buildThreadListRowItems({
+        ...buildThreadListItems({ ...input, ...options }),
+        pendingTasks: [],
+      }).map((row) => (row.type === "list-thread" ? row.item.thread.id : row.type));
+    expect(rows()).toEqual([
+      active!.id,
+      "list-working-shelf",
+      "list-snoozed-shelf",
+      "list-settled-shelf",
+      settledOpen!.id,
+    ]);
+    expect(rows({ workingShelfEnabled: false })).not.toContain("list-working-shelf");
+    expect(rows({ showEmptyThreadSections: false })).toEqual([
+      active!.id,
+      "list-settled-shelf",
+      settledOpen!.id,
+    ]);
+    expect(rows({ threads: [] })).toEqual([]);
+    expect(rows({ searchQuery: active!.title })).not.toContain("list-snoozed-shelf");
+  });
+
   it("lays out collapsible group headings and shares snooze wake labels", () => {
     const groupA = { id: "group-a", name: "Alpha" };
     const icon = { kind: "lucide", name: "bug", color: "red" } as const;

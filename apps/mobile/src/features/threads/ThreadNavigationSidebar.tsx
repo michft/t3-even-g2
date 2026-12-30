@@ -379,6 +379,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     setSettledVisibleCount((count) => count + THREAD_LIST_SETTLED_PAGE_COUNT);
   const {
     loaded: shelfPreferencesLoaded,
+    showEmptyThreadSections,
     settledShelfExpanded,
     snoozedShelfExpanded,
     workingShelfEnabled,
@@ -456,6 +457,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     now,
     pendingOrder,
     shelfPreferencesLoaded,
+    showEmptyThreadSections,
     workingShelfEnabled,
     workingShelfExpanded,
     projectFolders,
