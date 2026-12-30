@@ -87,6 +87,10 @@ vi.mock("./settings-environment-filter", () => ({
     selectedProjectKey: null,
   }),
 }));
+vi.mock("./useHiddenSettings", () => ({
+  useHiddenSettingsState: () => ({ hiddenSettingsUnlocked: false, foldBackgroundUpdates: false }),
+  useOpenHiddenSettings: () => () => false,
+}));
 vi.mock("./settings-search", () => ({
   filterSettingsSections: <T,>(sections: T) => sections,
 }));
