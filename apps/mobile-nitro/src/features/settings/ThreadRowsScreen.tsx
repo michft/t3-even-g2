@@ -508,7 +508,7 @@ export function ThreadRowsScreen() {
                     fontSize={13}
                     fontWeight="medium"
                     color={theme.secondary}
-                    layout={{ width: 56, paddingTop: 6 }}
+                    layout={{ minWidth: 56, maxWidth: "45%", paddingTop: 6 }}
                   >
                     {lineLabels[line]}
                   </Text>

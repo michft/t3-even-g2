@@ -1,3 +1,5 @@
+import { usageChartSeries } from "@t3tools/client-runtime/state/usage-selection";
+import { Menu } from "../../components/ui/Menu";
 import { useEnvironmentSymbol } from "../../state/environmentSymbol";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -106,6 +108,16 @@ const WINDOW_OPTIONS = [
     label: msg({ context: "short label for the past 90 days" })`90d`,
     accessibilityLabel: msg("Past 90 days"),
   },
+  {
+    value: 180,
+    label: msg({ context: "short label for the past 180 days" })`180d`,
+    accessibilityLabel: msg("Past 180 days"),
+  },
+  {
+    value: 365,
+    label: msg({ context: "short label for the past 365 days" })`365d`,
+    accessibilityLabel: msg("Past 365 days"),
+  },
 ] as const;
 
 const CHART_HEIGHT = 156;
@@ -162,6 +174,7 @@ function UsageScreen(props: {
   // A workspace pane knows its width in the render that resizes it; measuring lags a frame.
   const width = useWorkspaceSettledContentWidth() ?? measuredWidth;
   const wide = width >= WIDE_WIDTH;
+  const showAllPeriods = width >= 800;
   const [windowSelection, setWindowSelection] = useState(() => ({
     days: 30,
     window: makeWindow(30),
@@ -252,14 +265,40 @@ function UsageScreen(props: {
 
   const chart = {
     merged,
-    days: chartDays,
-    daily: chartTotals,
+    ...usageChartSeries(chartDays, chartTotals),
     metric,
     sinceDay: window.sinceDay,
     untilDay: window.untilDay,
     isPast24Hours,
     timeZone: window.timeZone,
   };
+
+  const selectedPeriod = windowOptions.find((option) => option.value === windowDays);
+  const periodPicker = showAllPeriods ? (
+    <SegmentedControl
+      options={windowOptions}
+      selected={windowDays}
+      onSelect={selectWindow}
+      size="compact"
+      className="flex-1"
+    />
+  ) : (
+    <Menu
+      accessibilityLabel={selectedPeriod?.accessibilityLabel}
+      accessibilityRole="button"
+      actions={windowOptions.map((option) => ({
+        id: String(option.value),
+        title: option.accessibilityLabel,
+        state: option.value === windowDays ? "on" : "off",
+      }))}
+      onPressAction={({ nativeEvent }) => selectWindow(Number(nativeEvent.event))}
+    >
+      <View className="min-h-11 flex-row items-center justify-center gap-2 rounded-full bg-grouped-card px-3">
+        <Text className="text-sm font-t3-medium text-foreground">{selectedPeriod?.label}</Text>
+        <SymbolView name="chevron.down" size={12} tintColorClassName="accent-foreground-muted" />
+      </View>
+    </Menu>
+  );
 
   const showEnvironmentFilter = environments.length > 0 || selectedEnvironmentIds !== null;
   const providerGroup = {
@@ -352,19 +391,9 @@ function UsageScreen(props: {
                 tintColorClassName="accent-foreground-tertiary"
               />
             </Pressable>
-            {wide ? (
-              <View className="flex-row items-center gap-3">
-                {showingLimits ? (
-                  <View className="flex-1" />
-                ) : (
-                  <SegmentedControl
-                    options={windowOptions}
-                    selected={windowDays}
-                    onSelect={selectWindow}
-                    size="compact"
-                    className="flex-1"
-                  />
-                )}
+            {width >= 350 ? (
+              <View className="flex-row-reverse items-center gap-3">
+                {showingLimits ? showAllPeriods ? <View className="flex-1" /> : null : periodPicker}
                 <SegmentedControl
                   options={viewOptions}
                   selected={view}
@@ -398,14 +427,7 @@ function UsageScreen(props: {
                 />
               ) : (
                 <>
-                  {wide ? null : (
-                    <SegmentedControl
-                      options={windowOptions}
-                      selected={windowDays}
-                      onSelect={selectWindow}
-                      size="compact"
-                    />
-                  )}
+                  {width >= 350 ? null : periodPicker}
                   {hiddenProviders.has("codex") ? null : (
                     <ChatGptUsageSummary selectedEnvironmentIds={selectedEnvironmentIds} />
                   )}
@@ -470,9 +492,13 @@ function UsageScreen(props: {
                                     ? metric === "cost"
                                       ? gt`Hourly cost`
                                       : gt`Hourly processed tokens`
-                                    : metric === "cost"
-                                      ? gt`Daily cost`
-                                      : gt`Daily processed tokens`
+                                    : chart.ends.size > 0
+                                      ? metric === "cost"
+                                        ? gt`Weekly cost`
+                                        : gt`Weekly processed tokens`
+                                      : metric === "cost"
+                                        ? gt`Daily cost`
+                                        : gt`Daily processed tokens`
                                 }
                               />
                             </View>
@@ -551,6 +577,7 @@ function UsageUpdating({
 }
 
 function ChartCard(props: {
+  readonly ends: ReadonlyMap<string, string>;
   readonly merged: MergedUsage;
   readonly days: readonly string[];
   readonly daily: readonly DailyTotals[];
@@ -609,6 +636,11 @@ function ChartCard(props: {
             ? usageAxisHourLabel(props.days[0] ?? "", locale, props.timeZone)
             : usageAxisDayLabel(props.sinceDay, locale)}
         </Text>
+        {props.ends.size > 0 && !props.title ? (
+          <Text className="text-xs text-foreground-tertiary">
+            <T>Weekly</T>
+          </Text>
+        ) : null}
         <Text className="text-xs text-foreground-tertiary">
           {props.isPast24Hours
             ? usageAxisHourLabel(props.days[props.days.length - 1] ?? "", locale, props.timeZone)

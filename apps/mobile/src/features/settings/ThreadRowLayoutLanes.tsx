@@ -9,7 +9,7 @@ import {
 import * as Haptics from "expo-haptics";
 import { useGT, useMessages } from "gt-react-native";
 import { useEffectEvent, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Reanimated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 
@@ -62,6 +62,7 @@ export function ThreadRowLayoutLanes(props: {
   const gt = useGT();
   const m = useMessages();
   const { layout, edit } = props;
+  const { fontScale } = useWindowDimensions();
   const lineLabels: Record<SidebarRowLine, string> = {
     top: gt({ context: "thread row line" })`Top`,
     middle: gt({ context: "thread row line" })`Middle`,
@@ -214,16 +215,19 @@ export function ThreadRowLayoutLanes(props: {
               else lanes.current.delete(line);
             }}
             className={cn(
-              "flex-row gap-2.5 py-3 pl-4 pr-3.5",
+              "flex-row flex-wrap gap-2.5 py-3 pl-4 pr-3.5",
               lineIndex > 0 && "border-t border-border-subtle",
               target && "bg-primary/10",
               refusesDrag && "opacity-50",
             )}
           >
-            <Text className="w-[58px] pt-1.5 text-sm text-foreground-muted">
+            <Text
+              className="pt-1.5 text-sm text-foreground-muted"
+              style={{ minWidth: 58 * fontScale, maxWidth: "100%" }}
+            >
               {lineLabels[line]}
             </Text>
-            <View className="min-w-0 flex-1 flex-row flex-wrap gap-1.5">
+            <View className="min-w-0 grow shrink basis-[200px] flex-row flex-wrap gap-1.5">
               {tokens.length === 0 ? (
                 <Text className="py-1.5 text-sm text-foreground-tertiary">
                   {line === "hidden"
@@ -398,7 +402,10 @@ function LaneChip(props: {
         onAccessibilityAction={({ nativeEvent }) =>
           props.onAccessibilityAction(nativeEvent.actionName)
         }
-        className={cn("rounded-full", props.lifted && "border border-dashed border-border")}
+        className={cn(
+          "max-w-full rounded-full",
+          props.lifted && "border border-dashed border-border",
+        )}
         style={{ opacity: props.lifted ? 0.45 : 1 }}
       >
         {props.children}
@@ -417,7 +424,7 @@ function LayoutChip(props: {
   const { token, content } = props;
   if (token.id === "spacer") {
     return (
-      <View className="h-[30px] flex-row items-center gap-1 rounded-full border border-dashed border-border px-3">
+      <View className="min-h-[30px] flex-row items-center gap-1 rounded-full border border-dashed border-border px-3">
         <SymbolView
           name="arrow.left.arrow.right"
           size={14}
@@ -430,10 +437,10 @@ function LayoutChip(props: {
     );
   }
   return (
-    <View className="h-[30px] min-w-10 items-center justify-center rounded-full bg-subtle px-3">
+    <View className="min-h-[30px] min-w-10 items-center justify-center rounded-full bg-subtle px-3">
       <View
         className="flex-row items-center gap-1.5"
-        style={{ maxWidth: token.id === "title" ? 170 : 150 }}
+        style={{ maxWidth: token.id === "title" ? "100%" : 150 }}
       >
         {token.id === "title" ? (
           <Text className="shrink font-t3-medium text-foreground" numberOfLines={1}>

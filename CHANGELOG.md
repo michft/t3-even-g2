@@ -7,6 +7,10 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 
 ### Added
 
+- Usage now offers 180-day and 365-day views for Cost and Tokens, grouped
+  by week. Servers keep scanned usage for 365 days by default. Existing
+  retention overrides still apply.
+
 - Mobile thread rows show the project folder and computer under the title by
   default. Preview changes in **Settings → Appearance → Thread details**.
   Web and desktop have the same switches in the sidebar row editor.
@@ -17,6 +21,9 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 - Open subagents, workflows and project tools in a right-hand panel on iPad or swipe left from the right edge of a thread on iPhone. Filter the agent tree by activity or requests, and review workflow questions individually before confirming an answer.
 
 ### Changed
+
+- Mobile thread layout labels expand to fit larger text. The title sample
+  can use the available space on iPad.
 
 - Mobile thread rows now default to two lines. Snoozed threads show the time
   left beside the title, next to any status. The project icon sits beside the
