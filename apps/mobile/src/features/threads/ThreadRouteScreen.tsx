@@ -40,6 +40,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { useAtomValue } from "@effect/atom-react";
 import {
   AuthOrchestrationOperateScope,
+  AuthPreviewOperateScope,
   AuthTerminalOperateScope,
   AuthTerminalReadScope,
 } from "@t3tools/contracts/auth";
@@ -759,6 +760,10 @@ function ThreadRouteContent(
   const canOperateThread = useEnvironmentScope(
     selectedThread?.environmentId ?? null,
     AuthOrchestrationOperateScope,
+  );
+  const canOpenBrowser = useEnvironmentScope(
+    selectedThread?.environmentId ?? null,
+    AuthPreviewOperateScope,
   );
   const canReadTerminal = useEnvironmentScope(
     selectedThread?.environmentId ?? null,
@@ -1662,13 +1667,13 @@ function ThreadRouteContent(
           }
           terminal={threadGitControlProps.canOpenTerminal ? () => handleOpenTerminal() : undefined}
           device={
-            serverConfig?.settings.enableDeviceSupport
-              ? () => navigation.navigate("ThreadDevicePreview", target)
+            canOperateThread && serverConfig?.settings.enableDeviceSupport
+              ? () => navigation.navigate("ThreadDevicePreview", { ...target, fromSurfaces: true })
               : undefined
           }
           browser={
-            serverConfig?.environment.capabilities.serverBrowser
-              ? () => navigation.navigate("ThreadBrowserPreview", target)
+            canOpenBrowser && serverConfig?.environment.capabilities.serverBrowser
+              ? () => navigation.navigate("ThreadBrowserPreview", { ...target, fromSurfaces: true })
               : undefined
           }
           pullRequests={

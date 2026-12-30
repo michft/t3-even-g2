@@ -191,7 +191,10 @@ function BrowserBar(
           ) : null}
           {/* On a tablet the address stays a readable width, centered between the buttons. */}
           <View className="min-w-0 flex-1 items-center">
-            <Glass ink={ink} className="h-11 w-full max-w-2xl flex-row items-center rounded-full">
+            <Glass
+              ink={ink}
+              className="h-11 min-h-[44px] w-full max-w-2xl flex-row items-center rounded-full"
+            >
               <TextInput
                 accessibilityLabel={gt({ context: "browser address bar" })`Address`}
                 editable={props.editable}
@@ -216,20 +219,23 @@ function BrowserBar(
                 lineBreakModeIOS="middle"
                 numberOfLines={1}
                 textAlign={draft === null ? "center" : "left"}
-                className="h-11 min-w-0 flex-1 pl-3 font-sans text-[15px]"
+                className="h-11 min-h-[44px] min-w-0 flex-1 pl-3 font-sans text-[15px]"
                 style={{ color: inkColor }}
               />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={gt`Reload page`}
-                disabled={!props.editable}
+                disabled={!props.editable || !props.url}
                 onPress={props.onReload}
-                className="h-11 w-9 items-center justify-center"
+                className="h-11 min-h-[44px] w-[44px] items-center justify-center"
               >
                 <SymbolView
                   name="arrow.clockwise"
                   size={16}
-                  tintColor={themeColorWithAlpha(inkColor, props.editable ? 0.85 : 0.35)}
+                  tintColor={themeColorWithAlpha(
+                    inkColor,
+                    props.editable && props.url ? 0.85 : 0.35,
+                  )}
                 />
               </Pressable>
             </Glass>
@@ -346,7 +352,12 @@ function RoundButton(props: {
   readonly onPress: () => void;
 }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={props.label} onPress={props.onPress}>
+    <Pressable
+      className="min-h-[44px] min-w-[44px] items-center justify-center"
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      onPress={props.onPress}
+    >
       <Glass ink={props.ink} className="size-10 items-center justify-center rounded-full">
         <SymbolView
           name={props.icon}
