@@ -54,7 +54,7 @@ import { requestThreadMessageJump } from "@t3tools/client-runtime/thread-message
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import {
   isDefaultSidebarRowLayout,
-  threadRowDetails,
+  mobileThreadRowNeedsCard,
   type SidebarRowLayout,
 } from "@t3tools/client-runtime/thread-row-layout";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -1679,8 +1679,7 @@ function ThreadListRowView(props: ThreadRowData) {
     context.syncing === true &&
     (folderCard?.syncDimmed ?? resolveThreadListRowStatus(thread) === "ready");
   const syncStyle = syncDimmed ? OPACITY_SYNC_STYLE : OPACITY_FULL_STYLE;
-  const details = threadRowDetails(context.rowLayout);
-  const usesCard = variant === "card" || details.environment || details.projectName;
+  const usesCard = variant === "card" || mobileThreadRowNeedsCard(context.rowLayout);
   const usesCustomLayout =
     usesCard && !isDefaultSidebarRowLayout(context.rowLayout, LEGACY_CARD_LAYOUT);
   const showsSlimIssues =

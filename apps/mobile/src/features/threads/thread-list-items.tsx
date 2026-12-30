@@ -186,6 +186,7 @@ import {
 } from "../settings/appearance/AppearancePreferencesProvider";
 import { pullRequestStatus } from "../pull-requests/pullRequestStatus";
 import {
+  mobileThreadRowNeedsCard,
   threadRowProjectLabel,
   resolveSidebarRowLines,
   type SidebarRowLayout,
@@ -1768,7 +1769,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       ];
     return [];
   });
-  const usesDetails = location.length > 0;
+  const usesCard = variant === "card" || grouped || mobileThreadRowNeedsCard(rowLayout);
   const rowAccessibilityLabel = [baseAccessibilityLabel, ...location, hostPressure?.title]
     .filter(Boolean)
     .join(", ");
@@ -2765,9 +2766,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   // iOS exposes the menu around the row to VoiceOver, not the row, so both carry the actions.
   const rowAccessibility = (swipe?: ThreadSwipeAccessibility) => ({
     accessibilityActions: [
-      ...(variant === "card" || usesDetails || props.outline
-        ? rowAccessibilityActions
-        : slimAccessibilityActions),
+      ...(usesCard ? rowAccessibilityActions : slimAccessibilityActions),
       ...(swipe?.accessibilityActions ?? []),
     ],
     onAccessibilityAction: (event: AccessibilityActionEvent) => {
@@ -2781,7 +2780,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     },
   });
   const rowContent = (close: () => void, accessibility?: ReturnType<typeof rowAccessibility>) =>
-    variant === "card" || usesDetails || props.outline ? (
+    usesCard ? (
       <RowPressable
         key={`${thread.environmentId}:${thread.id}`}
         interactionClassName={rowAppearance.interactionClassName}

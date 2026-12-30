@@ -382,6 +382,22 @@ export function threadRowDetails(layout: SidebarRowLayout) {
   };
 }
 
+/** Slim and folder rows need the configured card when they contain optional details. */
+export function mobileThreadRowNeedsCard(layout: SidebarRowLayout) {
+  return SIDEBAR_ROW_LINES.some(
+    (line) =>
+      line !== "hidden" &&
+      layout[line].some(
+        ({ id }) =>
+          id === "environment" ||
+          id === "projectName" ||
+          id === "projectIcon" ||
+          id === "pullRequest" ||
+          id === "agents",
+      ),
+  );
+}
+
 /** Apply a quick edit to the same persisted layout as drag and drop. */
 export function setThreadRowDetail(
   layout: SidebarRowLayout,
@@ -405,16 +421,7 @@ export function setThreadRowDetail(
     );
   }
   if (id === "projectName" || id === "environment") {
-    if (!value) {
-      const other = id === "projectName" ? "environment" : "projectName";
-      // Collapse the vacated line before removing the last label on it.
-      const compact = state.stacked
-        ? setThreadRowDetail(layout, "stacked", false)
-        : state.above && !state[other]
-          ? setThreadRowDetail(layout, "above", false)
-          : layout;
-      return withoutSidebarRowItem(compact, id);
-    }
+    if (!value) return withoutSidebarRowItem(layout, id);
     const next = setSidebarRowTokenForm(layout, id, id === "projectName" ? "folder" : "wide");
     if (findSidebarRowToken(layout, id)?.line !== "hidden") return next;
     const other = findSidebarRowToken(next, id === "projectName" ? "environment" : "projectName");

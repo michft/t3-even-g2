@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   insertSidebarRowSpacer,
   threadRowProjectLabel,
+  mobileThreadRowNeedsCard,
   threadRowDetails,
   setThreadRowDetail,
   MOBILE_DEFAULT_STORED_LAYOUT,
@@ -111,6 +112,34 @@ it("takes the newest agent set across servers, and none older than a local edit"
 });
 
 describe("thread details", () => {
+  it("hides only the selected label on web and in a custom stacked mobile row", () => {
+    const web = resolveSidebarRowLayout({});
+    const stacked = resolveSidebarRowLayout(
+      {
+        top: ["environment:wide", "time"],
+        middle: ["projectIcon", "title:wrap"],
+        bottom: ["projectName:folder", "branch:wide"],
+      },
+      MOBILE_DEFAULT_STORED_LAYOUT,
+    );
+    for (const layout of [web, stacked]) {
+      for (const id of ["projectName", "environment"] as const) {
+        const enabled = setThreadRowDetail(layout, id, true);
+        expect(setThreadRowDetail(enabled, id, false)).toEqual(withoutSidebarRowItem(enabled, id));
+      }
+    }
+  });
+
+  it("uses card rendering for each enabled detail even when both location labels are hidden", () => {
+    let plain = resolveSidebarRowLayout({}, MOBILE_DEFAULT_STORED_LAYOUT);
+    const items = ["projectName", "environment", "projectIcon", "agents", "pullRequest"] as const;
+    for (const id of items) plain = setThreadRowDetail(plain, id, false);
+    expect(mobileThreadRowNeedsCard(plain)).toBe(false);
+    for (const id of items) {
+      expect(mobileThreadRowNeedsCard(setThreadRowDetail(plain, id, true)), id).toBe(true);
+    }
+  });
+
   it("swaps only the folder and computer in an advanced layout", () => {
     const custom = resolveSidebarRowLayout(
       {
@@ -176,6 +205,7 @@ describe("thread details", () => {
       expect(ids(row.bottom)).toContain("branch");
       expect(ids(row.top)).not.toEqual([]);
     }
-    expect(ids(row.bottom)?.slice(0, 2)).toEqual(["projectName", "environment"]);
+    expect(ids(row.top)?.slice(0, 2)).toEqual(["projectName", "environment"]);
+    expect(ids(row.bottom)?.slice(0, 2)).toEqual(["projectIcon", "title"]);
   });
 });
