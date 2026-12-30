@@ -1,4 +1,4 @@
-import { groupDevices } from "@t3tools/client-runtime/state/device";
+import { deviceDiscoveryNotices, groupDevices } from "@t3tools/client-runtime/state/device";
 import { atomCommandFailureMessage } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { DeviceServiceState, DeviceSummary } from "@t3tools/contracts/device";
@@ -56,6 +56,7 @@ export function DevicePicker({
     setPending(null);
   };
   const groups = groupDevices(state.devices);
+  const notices = deviceDiscoveryNotices(state, resolve);
   return (
     <SafeAreaView className="flex-1 bg-sheet">
       <View className="flex-row items-center gap-3 px-4 py-3">
@@ -75,12 +76,20 @@ export function DevicePicker({
         />
       </View>
       <ScrollView contentContainerClassName="w-full max-w-2xl self-center gap-5 p-4">
-        {error || state.hostStatusDetail ? (
-          <AppText selectable className="text-foreground-muted">
-            {error ?? state.hostStatusDetail}
+        {error ? (
+          <AppText selectable className="text-danger-foreground">
+            {error}
           </AppText>
         ) : null}
-        {groups.length === 0 && !error && !state.hostStatusDetail ? (
+        {notices.map(({ id, label, detail }) => (
+          <View key={id} className="gap-1">
+            <AppText className="font-t3-medium text-foreground">{label}</AppText>
+            <AppText selectable className="text-foreground-muted">
+              {detail}
+            </AppText>
+          </View>
+        ))}
+        {groups.length === 0 && !error && notices.length === 0 ? (
           refreshing ? (
             <AppActivityIndicator />
           ) : (
