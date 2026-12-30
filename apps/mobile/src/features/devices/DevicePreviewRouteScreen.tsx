@@ -38,6 +38,7 @@ import { uuidv4 } from "../../lib/uuid";
 import { deviceEnvironment, useDeviceHubAccess } from "../../state/device";
 import { useEnvironmentQuery } from "../../state/query";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { usePreviewLauncher } from "../threads/usePreviewLauncher";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { DeviceStreamWebView, type DeviceStreamRef } from "./DeviceStreamWebView";
 import {
@@ -45,6 +46,7 @@ import {
   threadDevicePreviews,
   type ThreadDevicePreview,
 } from "./threadDevicePreviews";
+import { DevicePicker } from "./DevicePicker";
 import { createShakeDetector } from "./shakeDetector";
 
 const OVERLAY_ENTERING = FadeIn.duration(160).reduceMotion(ReduceMotion.System);
@@ -54,6 +56,7 @@ type DevicePreviewRouteScreenProps = StaticScreenProps<{
   readonly environmentId: string;
   readonly threadId: string;
   readonly deviceKey?: string;
+  readonly fromSurfaces?: boolean;
 }>;
 
 export function DevicePreviewRouteScreen({ route }: DevicePreviewRouteScreenProps) {
@@ -71,6 +74,7 @@ export function DevicePreviewRouteScreen({ route }: DevicePreviewRouteScreenProp
       environmentId={EnvironmentId.make(environmentId)}
       threadId={ThreadId.make(threadId)}
       initialDeviceKey={route.params.deviceKey}
+      fromSurfaces={route.params.fromSurfaces}
       onClose={onClose}
     />
   );
@@ -82,12 +86,14 @@ export function DevicePreviewScreen({
   onClose,
   onMaximize,
   initialDeviceKey,
+  fromSurfaces,
 }: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly onClose: () => void;
   readonly onMaximize?: (deviceKey: string | null) => void;
   readonly initialDeviceKey?: string;
+  readonly fromSurfaces?: boolean;
 }) {
   const m = useMessages();
   const embedded = onMaximize !== undefined;
@@ -111,17 +117,19 @@ export function DevicePreviewScreen({
   const state = useEnvironmentQuery(deviceEnvironment.state({ environmentId, input: {} }));
   const previews = threadDevicePreviews(state.data, threadId);
   const preview = selectedThreadDevicePreview(previews, selectedKey);
+  const showPicker = usePreviewLauncher({
+    fromSurfaces,
+    focused,
+    empty: state.data !== null && preview === null,
+    onClose,
+  });
   const onInputConnected = async (connected: boolean) => {
     setInputConnected(connected);
     if (!connected) setControlsVisible(true);
   };
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closes the focused route through the navigator once the thread has no device previews
-  useEffect(() => {
-    if (focused && state.data !== null && previews.length === 0) onClose();
-  }, [focused, state.data, previews.length, onClose]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the Accelerometer while focused to toggle controls on a shake
   useEffect(() => {
-    if (!focused || !foreground || embedded) return;
+    if (!focused || !foreground || embedded || showPicker) return;
     const shaken = createShakeDetector();
     Accelerometer.setUpdateInterval(50);
     const subscription = Accelerometer.addListener((sample) => {
@@ -130,11 +138,22 @@ export function DevicePreviewScreen({
       setControlsVisible((visible) => !visible);
     });
     return () => subscription.remove();
-  }, [focused, foreground, embedded]);
+  }, [focused, foreground, embedded, showPicker]);
   useHardwareBack(!controlsVisible, () => {
     setControlsVisible(true);
     return true;
   });
+
+  if (showPicker && state.data) {
+    return (
+      <DevicePicker
+        environmentId={environmentId}
+        threadId={threadId}
+        state={state.data}
+        onClose={onClose}
+      />
+    );
+  }
 
   const shutDownDevice = async () => {
     if (!preview || shuttingDown) return;

@@ -1,3 +1,5 @@
+import { atomCommandFailureMessage } from "@t3tools/client-runtime/state/runtime";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import * as Dialog from "../../components/ui/Dialog";
@@ -6,7 +8,7 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { normalizePreviewUrl, previewPdfAssetUrl } from "@t3tools/shared/preview";
 import * as Option from "effect/Option";
 import { msg, useGT, useMessages } from "gt-react-native";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -16,8 +18,10 @@ import { useContentTopInset } from "../../components/ui/useBarInset";
 
 import { useAppForeground } from "../../lib/appState";
 
-import { useThreadServerBrowserTabs } from "../../state/preview";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { previewEnvironment, useThreadServerBrowserTabs } from "../../state/preview";
 import { usePreparedConnection } from "../../state/session";
+import { usePreviewLauncher } from "../threads/usePreviewLauncher";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { BrowserChrome } from "./BrowserBar";
 import { BrowserTabMenu } from "./BrowserTabMenu";
@@ -34,6 +38,7 @@ type BrowserPreviewRouteScreenProps = StaticScreenProps<{
   readonly environmentId: string;
   readonly threadId: string;
   readonly tabId?: string;
+  readonly fromSurfaces?: boolean;
 }>;
 
 export function BrowserPreviewRouteScreen({ route }: BrowserPreviewRouteScreenProps) {
@@ -48,6 +53,7 @@ export function BrowserPreviewRouteScreen({ route }: BrowserPreviewRouteScreenPr
       environmentId={EnvironmentId.make(environmentId)}
       threadId={ThreadId.make(threadId)}
       initialTabId={route.params.tabId ?? null}
+      fromSurfaces={route.params.fromSurfaces}
       onClose={onClose}
     />
   );
@@ -75,11 +81,13 @@ function BrowserPreviewScreen({
   environmentId,
   threadId,
   initialTabId,
+  fromSurfaces,
   onClose,
 }: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly initialTabId: string | null;
+  readonly fromSurfaces?: boolean;
   readonly onClose: () => void;
 }) {
   const gt = useGT();
@@ -103,10 +111,7 @@ function BrowserPreviewScreen({
     setPictureInPicture(NO_PICTURE_IN_PICTURE);
     setSelectedTabId(tabId);
   }
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closes the focused route through the navigator once the thread has no browser tabs left
-  useEffect(() => {
-    if (focused && loaded && tabs.length === 0) onClose();
-  }, [focused, loaded, tabs.length, onClose]);
+  const showAddress = usePreviewLauncher({ fromSurfaces, focused, empty: loaded && !tab, onClose });
   const onPictureInPicture = (state: PreviewPictureInPictureState, detail?: string) => {
     setPictureInPicture({ supported: state.supported, active: state.active });
     if (detail) Dialog.alert(resolveMessage(msg("Picture in picture is unavailable")), detail);
@@ -117,9 +122,24 @@ function BrowserPreviewScreen({
   };
   const live = (focused && foreground) || pictureInPicture.active;
 
+  const open = useAtomCommand(previewEnvironment.open, { reportFailure: false });
+  const [opening, setOpening] = useState(false);
+  const newTab = showAddress && !opening;
+  const openTab = async (url: string) => {
+    setOpening(true);
+    const result = await open({ environmentId, input: { threadId, url, runtime: "server" } });
+    setOpening(false);
+    if (result._tag === "Failure") {
+      Dialog.alert(
+        resolveMessage(msg("Could not open this address")),
+        atomCommandFailureMessage(result, resolveMessage),
+      );
+    }
+  };
   const ready = streaming && canControl;
   const command: PreviewStreamRef["command"] = (input) => streamRef.current?.command(input);
   const showPictureInPicture =
+    tab !== null &&
     // Android WebView cannot play video in picture in picture.
     Platform.OS === "ios" &&
     pictureInPicture.supported &&
@@ -136,7 +156,7 @@ function BrowserPreviewScreen({
         scrollsUnderBar={false}
         bar={{
           url: tab ? browserTabUrl(tab) : "",
-          editable: ready,
+          editable: ready || newTab,
           canGoBack: ready && (tab?.canGoBack ?? false),
           onClose,
           onBack: () => command({ type: "history", delta: -1 }),
@@ -148,6 +168,7 @@ function BrowserPreviewScreen({
                 resolveMessage(msg("Could not open this address")),
                 resolveMessage(msg("Enter an http or https URL.")),
               );
+            else if (newTab) void openTab(url);
             else command({ type: "navigate", url });
           },
           trailing: (
@@ -216,6 +237,10 @@ function BrowserPreviewScreen({
             ) : (
               <View className="flex-1" />
             )
+          ) : newTab ? (
+            <View className="flex-1 items-center justify-center">
+              <EmptyState variant="plain" title={gt`New tab`} detail={gt`Enter a URL`} />
+            </View>
           ) : (
             <View className="flex-1 items-center justify-center">
               {focused && foreground ? (

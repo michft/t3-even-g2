@@ -4,6 +4,7 @@ import { act, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { expect, it, vi } from "vite-plus/test";
+import { usePreviewLauncher } from "./usePreviewLauncher";
 
 const harness = vi.hoisted(() => ({
   dispatch: (_action: unknown) => {},
@@ -251,3 +252,28 @@ it.each([{ confirmFrom: "parent", routes: ["Home", "Thread"] }])(
     expect(screen.state.routes.at(-1)?.params).toMatchObject(thread);
   },
 );
+
+it("keeps empty Device and Browser surfaces open but dismisses a vanished preview shortcut", () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const onClose = vi.fn();
+  function Preview(props: { fromSurfaces?: boolean; focused: boolean; empty: boolean }) {
+    return usePreviewLauncher({ ...props, fromSurfaces: props.fromSurfaces, onClose })
+      ? "picker"
+      : null;
+  }
+  try {
+    act(() => root.render(<Preview fromSurfaces focused empty />));
+    expect(host.textContent).toBe("picker");
+    act(() => root.render(<Preview fromSurfaces focused empty={false} />));
+    expect(host.textContent).toBe("");
+    act(() => root.render(<Preview focused empty={false} />));
+    act(() => root.render(<Preview focused={false} empty />));
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => root.render(<Preview focused empty />));
+    expect(onClose).toHaveBeenCalledOnce();
+  } finally {
+    act(() => root.unmount());
+  }
+});
