@@ -1747,10 +1747,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             },
           )}`
         : null;
+  const usesCard = variant === "card" || grouped || mobileThreadRowNeedsCard(rowLayout);
   const baseAccessibilityLabel = threadListRowAccessibilityLabel(
     {
       title: thread.title,
-      variant,
+      variant: usesCard ? "card" : variant,
       woke: !pendingSync && showsWoke,
       statusLabel: pendingSync ? undefined : (statusLabel?.label ?? undefined),
       timeLabel,
@@ -1769,7 +1770,6 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       ];
     return [];
   });
-  const usesCard = variant === "card" || grouped || mobileThreadRowNeedsCard(rowLayout);
   const rowAccessibilityLabel = [baseAccessibilityLabel, ...location, hostPressure?.title]
     .filter(Boolean)
     .join(", ");
@@ -2652,7 +2652,18 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           </>
         ) : undefined
       }
-      status={statusNode}
+      status={
+        snoozedRow && snoozeWakeLabelText ? (
+          <View className="flex-row items-center gap-1.5">
+            {statusNode}
+            <Text className={cn("text-xs tabular-nums", rowItemContent.tone.time)}>
+              {snoozeWakeLabelText}
+            </Text>
+          </View>
+        ) : (
+          statusNode
+        )
+      }
       belowTitle={
         props.searchMatch ? (
           <ThreadSearchMatchExcerpt
@@ -2679,21 +2690,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   );
 
   const fadedCardContent = props.outline ? (
-    <View>
-      <View className="pl-2" style={{ marginLeft: metrics.projectIconSize }}>
-        {dimmedCardContent}
-        {snoozedRow && snoozeWakeLabelText ? (
-          <Text className={cn("text-xs", rowItemContent.tone.text)}>{snoozeWakeLabelText}</Text>
-        ) : null}
-      </View>
+    <View className="pl-2" style={{ marginLeft: metrics.projectIconSize }}>
+      {dimmedCardContent}
     </View>
   ) : (
-    <>
-      {dimmedCardContent}
-      {snoozedRow && snoozeWakeLabelText ? (
-        <Text className={cn("text-xs", rowItemContent.tone.text)}>{snoozeWakeLabelText}</Text>
-      ) : null}
-    </>
+    dimmedCardContent
   );
 
   const selectableCardContent =

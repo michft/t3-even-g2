@@ -755,6 +755,7 @@ interface ThreadCardProps {
   readonly pinned: boolean;
   readonly hasQueuedMessages: boolean;
   readonly timeLabel: string;
+  readonly snoozeWakeLabel?: ReactNode;
   readonly context: CardContext;
   /** Set for a thread in a group: the row shows only what differs from its siblings. */
   readonly outline?: ThreadGroupRow | undefined;
@@ -858,6 +859,7 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
         outline ? threadGroupRowLayout(outline.differences, context.rowLayout) : context.rowLayout
       }
       projectIconReplacement={props.projectIconReplacement}
+      snoozeWakeLabel={props.snoozeWakeLabel}
       content={{
         tone,
         environmentId: thread.environmentId,
@@ -1124,6 +1126,7 @@ function defaultThreadCard(
             m,
             onAcknowledgeWoke: live.onAcknowledgeWoke,
           })}
+          {props.snoozeWakeLabel}
         </View>
       </View>
       {context.searchMatch === undefined ? null : (
@@ -1710,6 +1713,12 @@ function ThreadListRowView(props: ThreadRowData) {
         ? SIDEBAR_CARD_CONTAINER_LAYOUT
         : CARD_CONTAINER_LAYOUT
       : null;
+  const snoozeWakeLabel =
+    snoozedRow && item.snoozeWakeLabelText ? (
+      <Text fontSize={13} color={tone.time} numberOfLines={1}>
+        {item.snoozeWakeLabelText}
+      </Text>
+    ) : null;
   const body =
     cardLayout !== null ? (
       grouped ? (
@@ -1721,6 +1730,7 @@ function ThreadListRowView(props: ThreadRowData) {
               pinned: item.item.pinned,
               hasQueuedMessages: item.hasQueuedMessages,
               timeLabel: item.timeLabel,
+              snoozeWakeLabel,
               context,
               tone,
               live,
@@ -1729,35 +1739,24 @@ function ThreadListRowView(props: ThreadRowData) {
             theme,
             m,
           )}
-          {snoozedRow && item.snoozeWakeLabelText ? (
-            <Text fontSize={12} color={tone.muted}>
-              {item.snoozeWakeLabelText}
-            </Text>
-          ) : null}
         </View>
       ) : (
-        <>
-          {(usesCustomLayout ? threadCardLines : defaultThreadCard)(
-            {
-              thread,
-              wokeAt: item.item.wokeAt,
-              pinned: item.item.pinned,
-              hasQueuedMessages: item.hasQueuedMessages,
-              timeLabel: item.timeLabel,
-              context,
-              tone,
-              live,
-              ...(replacesProjectIcon ? { projectIconReplacement: selectionCheckbox } : {}),
-            },
-            theme,
-            m,
-          )}
-          {snoozedRow && item.snoozeWakeLabelText ? (
-            <Text fontSize={12} color={tone.muted}>
-              {item.snoozeWakeLabelText}
-            </Text>
-          ) : null}
-        </>
+        (usesCustomLayout ? threadCardLines : defaultThreadCard)(
+          {
+            thread,
+            wokeAt: item.item.wokeAt,
+            pinned: item.item.pinned,
+            hasQueuedMessages: item.hasQueuedMessages,
+            timeLabel: item.timeLabel,
+            snoozeWakeLabel,
+            context,
+            tone,
+            live,
+            ...(replacesProjectIcon ? { projectIconReplacement: selectionCheckbox } : {}),
+          },
+          theme,
+          m,
+        )
       )
     ) : (
       <View

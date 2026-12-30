@@ -492,13 +492,21 @@ export function ThreadRowLines(props: {
   readonly projectIconReplacement?: ReactNode;
   readonly error?: { readonly text: string; readonly color: string } | null;
   readonly status?: ReactNode;
+  readonly snoozeWakeLabel?: ReactNode;
   readonly topTrailing?: ReactNode;
   readonly belowTitle?: ReactNode;
 }) {
   const theme = useTheme();
   const m = useMessages();
   const { content, layout } = props;
-  const status = props.status ?? null;
+  const status = props.snoozeWakeLabel ? (
+    <View layout={INLINE_ROW_LAYOUT}>
+      {props.status}
+      {props.snoozeWakeLabel}
+    </View>
+  ) : (
+    (props.status ?? null)
+  );
   const titleLine =
     VISIBLE_ROW_LINES.find((line) => layout[line].some((token) => token.id === "title")) ?? "top";
   const titleLineIndex = VISIBLE_ROW_LINES.indexOf(titleLine);
