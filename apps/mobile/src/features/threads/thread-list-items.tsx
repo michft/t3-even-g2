@@ -2609,9 +2609,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     <ThreadRowLines
       content={rowItemContent}
       layout={
-        props.outline && !usesDetails
-          ? threadGroupRowLayout(props.outline.differences, rowLayout)
-          : rowLayout
+        props.outline ? threadGroupRowLayout(props.outline.differences, rowLayout) : rowLayout
       }
       projectIconReplacement={replacesProjectIcon ? selectionCheckbox : undefined}
       error={

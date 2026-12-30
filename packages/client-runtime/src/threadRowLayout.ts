@@ -433,7 +433,15 @@ export function setThreadRowDetail(
       0,
     );
   }
-  const folderFirst = id === "folderFirst" ? value : state.folderFirst;
+  if (id === "folderFirst") {
+    const folder = findSidebarRowToken(layout, "projectName")!;
+    const computer = findSidebarRowToken(layout, "environment")!;
+    const next = mapLines(layout, (tokens) => [...tokens]);
+    next[folder.line][folder.index] = computer.token;
+    next[computer.line][computer.index] = folder.token;
+    return next;
+  }
+  const folderFirst = state.folderFirst;
   const above = id === "above" ? value : state.above;
   const stacked = id === "stacked" ? value : state.stacked;
   const first = folderFirst === false ? "environment" : "projectName";

@@ -111,6 +111,24 @@ it("takes the newest agent set across servers, and none older than a local edit"
 });
 
 describe("thread details", () => {
+  it("swaps only the folder and computer in an advanced layout", () => {
+    const custom = resolveSidebarRowLayout(
+      {
+        top: ["time", "projectIcon"],
+        middle: ["branch", "title:wrap"],
+        bottom: ["environment:wide", "spacer", "projectName:folder"],
+        keep: ["middle"],
+      },
+      MOBILE_DEFAULT_STORED_LAYOUT,
+    );
+    const swapped = setThreadRowDetail(custom, "folderFirst", true);
+    expect(swapped).toEqual({
+      ...custom,
+      bottom: [custom.bottom[2], custom.bottom[1], custom.bottom[0], ...custom.bottom.slice(3)],
+    });
+    expect(setThreadRowDetail(swapped, "folderFirst", false)).toEqual(custom);
+  });
+
   it("shows the directory independently of a renamed project, including Windows roots", () => {
     expect(threadRowProjectLabel("folder", "/code/app/", "Client")).toBe("app");
     expect(threadRowProjectLabel("folder", "C:\\code\\app\\", "Client")).toBe("app");
