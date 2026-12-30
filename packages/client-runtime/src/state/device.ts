@@ -1,4 +1,9 @@
-import type { DeviceSummary, DeviceToolVersions } from "@t3tools/contracts/device";
+import type {
+  DeviceHostSummary,
+  DeviceServiceState,
+  DeviceSummary,
+  DeviceToolVersions,
+} from "@t3tools/contracts/device";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -95,6 +100,23 @@ export function createDeviceEnvironmentAtoms<R, E>(
       concurrency,
     }),
   };
+}
+
+/** A successful list can include failed hosts. Only the local host has a legacy detail. */
+export function deviceDiscoveryNotices(
+  state: Pick<DeviceServiceState, "hostStatuses" | "hostStatusDetail"> & {
+    readonly hosts: ReadonlyArray<Pick<DeviceHostSummary, "id" | "kind" | "label">>;
+  },
+  resolve: M = mSource,
+) {
+  return state.hosts.flatMap(({ id, label, kind }) => {
+    const status = state.hostStatuses[id];
+    const detail =
+      status?.detail?.trim() ||
+      (kind === "local" && state.hostStatusDetail?.trim()) ||
+      (status?.status === "failed" && resolve(msg("Failed")));
+    return detail ? [{ id, label, detail }] : [];
+  });
 }
 
 /** Running devices lead, whatever their platform, so a long stopped list never buries them. */

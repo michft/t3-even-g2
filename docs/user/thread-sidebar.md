@@ -193,6 +193,8 @@ Open a thread and tap **Open a surface** in the toolbar. On iPhone you can also 
 
 On a wide iPad the panel opens beside the thread. Tap the toolbar button again to hide it. Narrow windows use a sheet. Use **+** in the panel to see the available tools, or switch directly between tabs. Files, Git, terminal and preview options depend on the thread, host and permissions.
 
+Choose **+ → Device** to open a running device or start one on the connected machine. Choose **+ → Browser** and enter a URL to open a page on that machine. If the thread already has a device or browser tab, the corresponding option opens its live preview.
+
 In **Subagents**, choose **Needs you** to find approval and input requests, or **Live** for active work. Tap an agent to open its thread. **Workflows** shows runs from connected environments. Use **Needs you** to review individual questions, check the evidence and confirm your answer.
 
 ## Open a thread beside the one you are in

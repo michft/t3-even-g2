@@ -139,6 +139,9 @@ Changes maintained by the Even G2 fork. Upstream release history remains in
 
 ### Fixed
 
+- On iPad and iPhone, **+ → Device** and **+ → Browser** now let you choose
+  a device or enter a URL when the thread has no active preview.
+
 - Keep the T3 Code title after rotating an iPhone from landscape back to portrait.
 
 - Remove the second T3 Code title and Settings button from the top of the thread
