@@ -12,7 +12,8 @@ Closes #<issue-number>
 
 ## What changed and why
 
-<!-- Describe the problem, resulting behavior, and scope. One concern per PR. -->
+<!-- Describe the problem, resulting behavior, and scope. One concern per PR.
+If anything now waits, restarts or changes by default, say that first, with numbers. -->
 
 ## Surfaces
 

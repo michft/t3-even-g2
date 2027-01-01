@@ -1,33 +1,27 @@
 // Must stay first: the render counter and behavior probe wrap the DevTools hook before any React commit.
 import "./src/features/development/render-counter-entry";
 import "./src/features/development/behavior-probe-entry";
+// The keychain, the key for requests and the database take as long to answer as all of the below.
+import "./src/launch-reads-entry";
+import { isNativeConnectionSmoke } from "./src/launch-reads-entry";
 // Crash reporting loads preferences, which can load GT and capture Hermes's Intl constructors.
 import "./src/i18n/intl-polyfills";
 import "./src/features/files/text-decoder-polyfill";
 import "./src/i18n/initializeI18n";
-// Record errors thrown while the rest of the app loads.
+// Record errors thrown while the rest of the app loads. Importing expo-observe installs its handler,
+// and only a bare import loads here (see `metro.base.js`).
+import "expo-observe";
 import "./src/features/observability/observe";
-import { registerRootComponent, requireOptionalNativeModule } from "expo";
+import { runWhenFibersWait } from "@t3tools/client-runtime/platform";
+import { registerRootComponent } from "expo";
 import { createElement, useEffect, useState, type ComponentType } from "react";
 import { LogBox } from "react-native";
-/** Select the isolated root before normal startup or App imports can open saved connections. */
-function nativeConnectionSmokeEnabled(): boolean {
-  try {
-    return (
-      requireOptionalNativeModule<{
-        getNativeConnectionSmokeEnabled?: () => boolean;
-      }>("T3NativeControls")?.getNativeConnectionSmokeEnabled?.() === true
-    );
-  } catch {
-    return false;
-  }
-}
 
 if (process.env.EXPO_PUBLIC_SHOWCASE === "1") {
   LogBox.ignoreAllLogs();
 }
 
-if (nativeConnectionSmokeEnabled()) {
+if (isNativeConnectionSmoke) {
   const SmokeApp = (
     require("./src/features/development/native-connection-smoke") as typeof import("./src/features/development/native-connection-smoke")
   ).default;
@@ -38,21 +32,26 @@ if (nativeConnectionSmokeEnabled()) {
   let loadedApp: ComponentType | null = null;
   let loadAppPromise: Promise<ComponentType> | null = null;
 
-  const loadApp = (): ComponentType => {
-    if (loadedApp !== null) return loadedApp;
+  function loadApp(): ComponentType {
     require("react-native-gesture-handler");
     const { featureFlags } =
       require("react-native-screens") as typeof import("react-native-screens");
     // Enables iOS FormSheet sizing for nested native stacks in non-fitToContents sheets.
     featureFlags.experiment.synchronousScreenUpdatesEnabled = true;
-    loadedApp = (require("./src/App") as typeof import("./src/App")).default;
-    return loadedApp;
-  };
+    return (require("./src/App") as typeof import("./src/App")).default;
+  }
 
-  const startAppLoad = (): Promise<ComponentType> => {
-    loadAppPromise ??= waitForEarlyStartup().then(loadApp);
+  function startAppLoad(): Promise<ComponentType> {
+    loadAppPromise ??= waitForEarlyStartup().then(async () => {
+      const App = loadApp();
+      // The first render is one long task. Reads that were ready while App loaded start before it,
+      // so they finish during it.
+      await new Promise<void>(runWhenFibersWait);
+      loadedApp = App;
+      return App;
+    });
     return loadAppPromise;
-  };
+  }
 
   void startAppLoad();
 
