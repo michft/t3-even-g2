@@ -14,6 +14,7 @@ import type { ThemeAppearance } from "@t3tools/shared/themePalettes";
 
 import { environmentCatalog } from "../connection/catalog";
 import { environmentServerConfigsAtom, serverEnvironment } from "./server";
+import { startupListSettingsAtom } from "./startup-shells";
 import { createThreadListEnvironmentsAtom } from "./thread-list-environments";
 
 export const environmentPresentations = createEnvironmentPresentationAtoms({
@@ -35,6 +36,31 @@ export const threadListEnvironmentsAtom = Atom.family((appearance: ThemeAppearan
     environmentServerConfigsAtom,
     connectedEnvironmentIdsAtom,
     appearance,
+  ),
+);
+
+/**
+ * The snooze presets of each machine whose config is known, or was stored by the last launch. Every
+ * such machine settles and snoozes. Without the stored ones, each row gets its swipe and menu after
+ * the first frame of a launch, which builds all of it again.
+ */
+export const threadListSnoozePresetsAtom = Atom.family((appearance: ThemeAppearance) =>
+  Atom.make(
+    (get) =>
+      new Map([
+        ...Array.from(
+          get(startupListSettingsAtom),
+          ([id, settings]) => [id, settings.snoozePresets] as const,
+        ),
+        ...get(threadListEnvironmentsAtom(appearance)).snoozePresetsByEnvironmentId,
+      ]),
+  ).pipe(
+    // A config that says the same as the stored one must not render the rows again.
+    Atom.withEquality(
+      (left: ReadonlyMap<EnvironmentId, unknown>, right: ReadonlyMap<EnvironmentId, unknown>) =>
+        JSON.stringify([...left]) === JSON.stringify([...right]),
+    ),
+    Atom.withLabel("thread-list-snooze-presets"),
   ),
 );
 
